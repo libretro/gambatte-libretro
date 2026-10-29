@@ -101,6 +101,14 @@ void GB::Priv::full_init(bool const clearSram) {
 }
 
 void GB::reset() {
+   /* full_init() reloads the boot ROM and snapshots ROM bank 0 as the
+    * cartridge backup. A reset before the FF50 write would snapshot the
+    * boot ROM overlay instead, and the cartridge bytes under it
+    * (0000-00FF, on CGB also 0200-08FF) would never come back. Put the
+    * cartridge back first; this does nothing once the boot ROM is
+    * unmapped or when none is used. */
+   p_->cpu.mem_.bootloader.call_FF50();
+
    /* Battery-backed SRAM and RTC must persist across a soft reset
     * (matching real-hardware behavior; the cart battery keeps
     * volatile SRAM alive while the console is power-cycled). */
