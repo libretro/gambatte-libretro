@@ -2109,15 +2109,32 @@ static void link_state_save(unsigned char *out)
    link_state_save_picture(out, video_buf_draw);
 }
 
+/* Whether the link block's magic starts at 'in'. */
+static bool link_state_magic(const unsigned char *in, size_t len)
+{
+   return len >= 4
+       && in[0] == 'G' && in[1] == 'B'
+       && in[2] == 'L' && in[3] == 'K';
+}
+
+/* Whether the 'len' bytes at 'in' are a block, of any version. */
+static bool link_state_block(const unsigned char *in, size_t len)
+{
+   if (len < LINK_STATE_HEADER_SIZE || !link_state_magic(in, len))
+      return false;
+
+   LinkStateIn head(in + 4);
+   head.u32();
+   return head.u32() == len;
+}
+
 /* Whether a block this version wrote starts at 'in'. */
 static bool link_state_valid(const unsigned char *in)
 {
-   LinkStateIn head(in);
+   LinkStateIn head(in + 4);
 
-   return head.u8() == 'G' && head.u8() == 'B'
-       && head.u8() == 'L' && head.u8() == 'K'
-       && head.u32() == LINK_STATE_VERSION
-       && head.u32() == link_state_size();
+   return link_state_block(in, link_state_size())
+       && head.u32() == LINK_STATE_VERSION;
 }
 
 static void link_state_load(const unsigned char *in)
@@ -2182,18 +2199,29 @@ bool retro_unserialize(const void *data, size_t size)
    const unsigned char *link_state = NULL;
 
    /* While a port is attached a state is the machine's with the link's
-    * block after it, or the machine's alone, taken with no port attached. */
+    * block after it, or the machine's alone, taken with no port attached
+    * (an older Game Boy state carrying both VRAM banks is longer than
+    * gb_size and still goes to the parser). With none attached, a state
+    * saved while one was loads the machine alone and leaves the block. */
    if (link_ports.attached())
    {
       gb_size -= link_state_size();
       if (size > gb_size)
       {
-         link_state = (const unsigned char*)data + gb_size;
-         if (size != gb_size + link_state_size() || !link_state_valid(link_state))
-            return false;
-         size = gb_size;
+         const unsigned char *tail = (const unsigned char*)data + gb_size;
+         if (size == gb_size + link_state_size()
+               || link_state_magic(tail, size - gb_size))
+         {
+            if (size != gb_size + link_state_size() || !link_state_valid(tail))
+               return false;
+            link_state = tail;
+            size = gb_size;
+         }
       }
    }
+   else if (size > gb_size
+         && link_state_block((const unsigned char*)data + gb_size, size - gb_size))
+      size = gb_size;
 #endif
 
    /* gb.loadState now bounds-checks against the buffer size
