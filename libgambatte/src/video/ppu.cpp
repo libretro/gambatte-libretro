@@ -1658,9 +1658,9 @@ void PPU::loadState(SaveState const &ss, unsigned char const *const oamram) {
 	p_.wx = ss.mem.ioamhram.get()[0x14B];
    p_.dmgMode = (ss.mem.ioamhram.get()[0x14C] == 0x04);
 	p_.xpos = std::min<int>(ss.ppu.xpos, 168);
-	// endx was rebuilt from its low three bits plus xpos, which is exact only
-	// while endx is in (xpos, xpos + 8]. saveState writes the whole byte, so
-	// take it: a state holding xpos = 168 with endx = 8 came back as endx = 168.
+	// endx as saved: outside mode 3 it can lie anywhere, such as 8 with xpos at
+	// 168, and M3Start sets it before a line reads it. Mode 3 is put back
+	// below, where the tile loop needs it in (xpos, xpos + 8].
 	p_.endx = std::min<int>(ss.ppu.endx, 168);
 	p_.reg0 = ss.ppu.reg0 & 0xFF;
 	p_.reg1 = ss.ppu.reg1 & 0xFF;
@@ -1707,6 +1707,13 @@ void PPU::loadState(SaveState const &ss, unsigned char const *const oamram) {
 	// for the same reason as the ten above.
 	if (p_.nextCallPtr != m3loopState)
 		p_.nextSprite = ss.ppu.nextSprite;
+	else {
+		// A state the machine saved in mode 3 holds an endx in (xpos, xpos + 8],
+		// so this keeps it. One that does not would let the tile loop step xpos
+		// past endx, so it is rebuilt from its low three bits as it used to be.
+		int endx = (p_.xpos & ~7) + (ss.ppu.endx & 7);
+		p_.endx = std::min(endx <= p_.xpos ? endx + 8 : endx, 168);
+	}
 }
 
 void PPU::reset(unsigned char const *oamram, unsigned char const *vram, bool cgb) {
