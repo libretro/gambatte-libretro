@@ -189,6 +189,12 @@ void Memory::setEndtime(unsigned long cc, unsigned long inc) {
 }
 
 #ifdef HAVE_NETWORK
+static unsigned long serialEnd(unsigned long cc, bool fastCgb) {
+	return fastCgb
+		? (cc & ~0x07ul) + 0x010 * 8
+		: (cc & ~0xFFul) + 0x200 * 8;
+}
+
 void Memory::startSerialTransfer(unsigned long cc, unsigned char data, bool fastCgb)
 {
 	// If serial interrupt is enabled
@@ -196,9 +202,7 @@ void Memory::startSerialTransfer(unsigned long cc, unsigned char data, bool fast
 
 	serialize_value_ = data;
 	serialize_is_fastcgb_ = fastCgb;
-	intreq_.setEventTime<intevent_serial>(serialize_is_fastcgb_
-		? (cc & ~0x07ul) + 0x010 * 8
-		: (cc & ~0xFFul) + 0x200 * 8);
+	intreq_.setEventTime<intevent_serial>(serialEnd(cc, fastCgb));
 }
 
 void Memory::checkSerial(unsigned long const cc) {
@@ -248,6 +252,22 @@ static unsigned char shiftInSerial(unsigned sb, unsigned in, int from, int to) {
 
 void Memory::updateSerial(unsigned long const cc) {
 	if (intreq_.eventTime(intevent_serial) != disabled_time) {
+#ifdef HAVE_NETWORK
+		if (serial_io_ != 0) {
+			unsigned char in = serialize_value_;
+			if (serial_io_->incoming(cc, isDoubleSpeed(), in)
+					&& in != serialize_value_) {
+				/* The bits shifted in so far came from the old byte. */
+				int const n = 8 - serialCnt_;
+				if (n > 0) {
+					unsigned const mask = (1u << n) - 1;
+					ioamhram_[0x101] = (ioamhram_[0x101] & ~mask)
+						| ((in >> (8 - n)) & mask);
+				}
+				serialize_value_ = in;
+			}
+		}
+#endif
 		if (intreq_.eventTime(intevent_serial) <= cc) {
 #ifdef HAVE_NETWORK
 			bool fire = ((ioamhram_[0x102] & 0x80) == 0x80);
@@ -769,10 +789,12 @@ void Memory::nontrivial_ff_write(unsigned const p, unsigned data, unsigned long 
 #ifdef HAVE_NETWORK
 		if ((data & 0x81) == 0x81)
       {
+			bool const fast = (data & isCgb() * 2) != 0;
 			unsigned char receivedByte = 0xFF;
 			if (serial_io_ != 0)
-				receivedByte = serial_io_->send(ioamhram_[0x101], (data & isCgb() * 2));
-			startSerialTransfer(cc, receivedByte, (data & isCgb() * 2));
+				receivedByte = serial_io_->drive(cc, serialEnd(cc, fast),
+						isDoubleSpeed(), ioamhram_[0x101], fast);
+			startSerialTransfer(cc, receivedByte, fast);
       }
 #else
 		if ((data & 0x81) == 0x81)

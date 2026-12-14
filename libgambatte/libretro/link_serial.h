@@ -29,15 +29,15 @@
  * they have in common, which is why the bus lives there and is reached through
  * RETRO_ENVIRONMENT_GET_LINK_INTERFACE.
  *
- * WHAT CROSSES. A Game Boy's serial port is two machines and one wire, and
- * unlike a Game Boy Advance's it has no notion of a parent: whichever unit
- * selects the internal clock (SC bit 0) drives the transfer, and that is a
- * choice the GUEST makes, both ends being identical hardware. So there are only
- * two messages. A machine says what its serial register holds and whether it is
- * armed (LS_STATE), and a machine that clocks a transfer says so (LS_CLOCK).
- * Everything else -- which end is master, how long a byte takes, when the
- * interrupt fires -- each end decides for itself out of what it already knows,
- * exactly as the hardware does.
+ * WHAT CROSSES. Whichever unit selects the internal clock (SC bit 0) drives
+ * the transfer. It sends LS_CLOCK with its byte, a sequence number and the
+ * ticks left until its transfer ends. A peer armed when that lands takes the
+ * byte and answers with LS_REPLY, carrying its own byte, only if the reply
+ * lands before the clocking end's transfer ends; otherwise it takes no part,
+ * and both ends see what an unarmed peer gives. The clocking end shifts the
+ * reply in as it lands, so each end waits on the other exactly as the
+ * hardware does, both directions being late by the same promise. LS_STATE
+ * says whether a machine is armed, which only shortens the horizon.
  *
  * WHAT DOES NOT. The four-player adapter, the Super Game Boy's link and the
  * Game Boy Printer are not carried: gambatte emulates none of them, and a bus
@@ -71,6 +71,11 @@ class LinkSerial : public gambatte::SerialIO, public LinkPortBase
 		virtual unsigned char send(unsigned char data, bool fastCgb);
 		virtual void tick(unsigned long cc, bool doubleSpeed,
 		                  unsigned char sb, unsigned char sc);
+		virtual unsigned char drive(unsigned long cc, unsigned long end,
+		                            bool doubleSpeed, unsigned char data,
+		                            bool fastCgb);
+		virtual bool incoming(unsigned long cc, bool doubleSpeed,
+		                      unsigned char &in);
 
 	protected:
 		/* LinkPortBase. */
@@ -84,22 +89,20 @@ class LinkSerial : public gambatte::SerialIO, public LinkPortBase
 
 	private:
 		/* A message from a peer, held until this machine's clock reaches the
-		 * tick it was stamped with.
-		 *
-		 * Acting on one the moment it arrives is the whole difference between a
-		 * link that replays and one that does not: WHEN it arrives is a
-		 * wall-clock accident, when its tick comes round is not. */
+		 * tick it lands at. */
 		struct Pending
 		{
 			uint64_t tick;
 			unsigned char type;
 			unsigned char sb;
 			unsigned char flags;
+			unsigned char seq;
+			unsigned span;
 		};
 
 		enum { PENDING_MAX = 16 };
 
-		void publish(unsigned char sb, unsigned char sc);
+		void publish(unsigned char sc);
 		void queue(const Pending &msg);
 		void apply(const Pending &msg);
 		void applyDue();
@@ -107,59 +110,51 @@ class LinkSerial : public gambatte::SerialIO, public LinkPortBase
 		uint64_t transferTicks(bool fastCgb) const;
 		void clocked(uint64_t tick);
 		bool inUse() const;
-		void wire(uint64_t tick, unsigned char type, unsigned char sb, unsigned char flags);
+		void wire(uint64_t tick, unsigned char type, unsigned char sb,
+		          unsigned char flags, unsigned char seq, unsigned span);
 
-		/* Whether the machine was in double speed at the last reading of its
-		 * cycle counter. */
+		/* Double speed at the last reading of the cycle counter. */
 		bool doubleSpeed_;
 
-		/* The machine's first report in a chunk, and the check that comes
-		 * with it. A clocked transfer starts there and nowhere else: the
-		 * machine also reports and checks wherever its own events fall, and
-		 * a loaded state does not put those where they were. Both end with
-		 * the chunk. */
+		/* The first report of a chunk, where a peer's clock is taken. */
 		bool atStart_;
 		bool checkable_;
 
-		/* How far ahead of itself this machine promises not to originate
-		 * anything, and how far it asks to run between rendezvous: short
-		 * while the cable is in use or its last transfer was a fast one, and
-		 * long otherwise. */
+		/* How far ahead this machine promises to originate nothing. */
 		uint64_t horizon_;
 
-		/* Whether the last transfer this machine clocked or answered ran at
-		 * the Game Boy Color's fast rate. */
+		/* What keeps the horizon short: the last transfer ran fast, a clock
+		 * crossed lately, or either end is armed. */
 		bool fastSeen_;
-
-		/* The last clock on the wire, sent or received, and whether there
-		 * has been one since the port was attached. They decide whether the
-		 * cable is in use. */
 		uint64_t lastClock_;
 		bool clockSeen_;
-
-		/* The peer's serial register, as of the last state it published that
-		 * this machine's clock has reached. */
-		unsigned char peerSb_;
 		bool peerArmed_;
+		bool selfArmed_;
 
-		/* What this machine last told the bus, so a game polling its own serial
-		 * registers in a loop does not flood the wire with identical states. */
-		unsigned char lastSb_;
+		/* The armed flag last published. */
 		unsigned char lastFlags_;
 		bool published_;
 
-		/* A transfer this machine is in the middle of, whether it clocked it or
-		 * was clocked: while one runs, the serial register is being shifted
-		 * through and holds nothing a peer should read. */
+		/* A transfer this machine is shifting, either end. */
 		uint64_t busyUntil_;
 		bool busy_;
 
-		/* A transfer a peer has clocked, waiting for this machine's own clock to
-		 * reach the moment it starts. */
+		/* A peer's clock, waiting for this machine to reach it. */
 		bool clockReady_;
 		uint64_t clockAt_;
+		uint64_t clockEnd_;
 		unsigned char clockSb_;
+		unsigned char clockSeq_;
 		bool clockFast_;
+
+		/* The transfer this machine clocks: its sequence number, its end,
+		 * and the peer's byte once its reply has landed. */
+		unsigned char seq_;
+		bool xfer_;
+		unsigned char xferSeq_;
+		uint64_t xferEnd_;
+		bool replied_;
+		unsigned char reply_;
 
 		Pending pending_[PENDING_MAX];
 		unsigned pendingCount_;

@@ -2024,7 +2024,7 @@ static INLINE void invalidate_serialize_size(void)
  *    the picture shown | the picture being drawn
  *
  * each picture VIDEO_HEIGHT rows of GB_SCREEN_WIDTH pixels. */
-#define LINK_STATE_VERSION     1
+#define LINK_STATE_VERSION     2
 #define LINK_STATE_HEADER_SIZE 12
 #define LINK_STATE_CC          1
 #define LINK_STATE_BLIPPER     2

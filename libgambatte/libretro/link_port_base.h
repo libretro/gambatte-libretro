@@ -82,8 +82,10 @@ class LinkPortBase : public LinkPort
 		uint64_t promiseTo(uint64_t tick);
 		uint64_t promise() const { return promise_; }
 
-		/* Sends to every peer, stamped `tick` or as soon after as the
-		 * promise and the earlier stamps allow. */
+		/* The stamp a message meant for `tick` goes out with. */
+		uint64_t stampFor(uint64_t tick) const;
+
+		/* Sends to every peer, stamped stampFor(tick). */
 		void broadcast(uint64_t tick, const unsigned char *msg, size_t len);
 
 	private:

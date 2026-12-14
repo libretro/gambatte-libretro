@@ -131,14 +131,20 @@ uint64_t LinkPortBase::promiseTo(uint64_t tick)
 	return promise_;
 }
 
-void LinkPortBase::broadcast(uint64_t tick, const unsigned char *msg, size_t len)
+/* Never before the promise this port has published, which peers may
+ * already have run up to, nor before an earlier message. */
+uint64_t LinkPortBase::stampFor(uint64_t tick) const
 {
-	/* Never before the promise this port has published, which peers may
-	 * already have run up to, nor before an earlier message. */
 	if (tick < promise_)
 		tick = promise_;
 	if (tick < lastStamp_)
 		tick = lastStamp_;
+	return tick;
+}
+
+void LinkPortBase::broadcast(uint64_t tick, const unsigned char *msg, size_t len)
+{
+	tick = stampFor(tick);
 	lastStamp_ = tick;
 
 	link_->send_msg(handle_, tick, RETRO_LINK_BROADCAST, msg, len);

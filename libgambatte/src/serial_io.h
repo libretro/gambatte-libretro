@@ -57,6 +57,23 @@ class SerialIO
 		                  unsigned char sb, unsigned char sc) {
 			(void)cc; (void)doubleSpeed; (void)sb; (void)sc;
 		}
+
+		/* This machine starts a transfer on its internal clock at cc,
+		 * ending at end. Returns the byte to shift in as far as it is
+		 * known now; incoming() may replace it before end. */
+		virtual unsigned char drive(unsigned long cc, unsigned long end,
+		                            bool doubleSpeed, unsigned char data,
+		                            bool fastCgb) {
+			(void)cc; (void)end; (void)doubleSpeed;
+			return send(data, fastCgb);
+		}
+
+		/* The byte for the transfer drive() started, once known. */
+		virtual bool incoming(unsigned long cc, bool doubleSpeed,
+		                      unsigned char &in) {
+			(void)cc; (void)doubleSpeed; (void)in;
+			return false;
+		}
 };
 
 }
