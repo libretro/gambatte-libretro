@@ -53,8 +53,13 @@ long GB::runFor(gambatte::video_pixel_t *const videoBuf, const int pitch,
 	return cyclesSinceBlit < 0 ? cyclesSinceBlit : static_cast<long>(samples) - (cyclesSinceBlit >> 1);
 }
    
+/* Static storage is zero-initialised, so a state copied from this one saves 0
+ * in every field nothing writes, such as the registers of another mapper, and
+ * loads 0 in every field an older state, or setInitState, does not set. */
+static SaveState zeroedState;
+
 void GB::Priv::full_init(bool const clearSram) {
-   SaveState state;
+   SaveState state(zeroedState);
    
    cpu.setStatePtrs(state);
    setInitState(state, cpu.isCgb(), gbaCgbMode, clearSram);
@@ -147,11 +152,6 @@ void GB::setDmgPaletteColor(unsigned palNum, unsigned colorNum, unsigned rgb32) 
 	p_->cpu.setDmgPaletteColor(palNum, colorNum, rgb32);
 }
 
-/* Static storage is zero-initialised, so a state copied from this one saves 0
- * in every field nothing writes, such as the registers of another mapper, and
- * loads 0 in every field an older state does not carry. */
-static SaveState zeroedState;
-
 bool GB::loadState(const void *data, size_t size) {
    SaveState state(zeroedState);
    p_->cpu.setStatePtrs(state);
@@ -180,7 +180,7 @@ void GB::saveState(void *data) {
 }
 
 size_t GB::stateSize() const {
-   SaveState state;
+   SaveState state(zeroedState);
    p_->cpu.setStatePtrs(state);
    p_->cpu.saveState(state);
    return StateSaver::stateSize(state);
