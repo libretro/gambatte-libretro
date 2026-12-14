@@ -1,0 +1,38 @@
+name: Link cable
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    env:
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch RetroArch's link harness
+        uses: actions/checkout@v4
+        with:
+          repository: libretro/RetroArch
+          path: RetroArch
+          sparse-checkout: |
+            libretro-common
+            samples/link
+
+      - name: Build the core
+        run: make -f Makefile.libretro -j$(nproc)
+
+      - name: Run the link proofs
+        run: test/link/run.sh RetroArch gambatte_libretro.so BUILD_DIR=build
+
+      - name: Build the core with ASan and UBSan
+        run: |
+          make -f Makefile.libretro clean
+          make -f Makefile.libretro -j$(nproc) \
+             CC="gcc -fsanitize=address,undefined -fno-omit-frame-pointer" \
+             CXX="g++ -fsanitize=address,undefined -fno-omit-frame-pointer"
+
+      - name: Run the link proofs under ASan, UBSan and LSan
+        run: test/link/run.sh RetroArch gambatte_libretro.so SANITIZER=address,undefined BUILD_DIR=build-san

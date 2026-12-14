@@ -1,0 +1,51 @@
+# As tight_normal, in double speed on the fast clock: 128 ticks a byte.
+console 0 core=gambatte rom=tight_fast
+console 1 core=gambatte rom=tight_fast
+option 0 gambatte_gb_hwmode GBC
+option 0 gambatte_gb_link_mode Link Cable
+option 0 gambatte_gb_bootloader disabled
+option 1 gambatte_gb_hwmode GBC
+option 1 gambatte_gb_link_mode Link Cable
+option 1 gambatte_gb_bootloader disabled
+input 0 0 clocks.inp
+input 1 0 answers.inp
+0 cable 0:0 1:0
+12 save mid
+12 checkpoint exchange
+# Each end keeps the other's 16 bytes at 0xC100 and the count at 0xC0F1.
+200 expect 0 system 256 128
+200 expect 1 system 256 16
+200 expect 0 system 257 129
+200 expect 1 system 257 17
+200 expect 0 system 258 130
+200 expect 1 system 258 18
+200 expect 0 system 259 131
+200 expect 1 system 259 19
+200 expect 0 system 260 132
+200 expect 1 system 260 20
+200 expect 0 system 261 133
+200 expect 1 system 261 21
+200 expect 0 system 262 134
+200 expect 1 system 262 22
+200 expect 0 system 263 135
+200 expect 1 system 263 23
+200 expect 0 system 264 136
+200 expect 1 system 264 24
+200 expect 0 system 265 137
+200 expect 1 system 265 25
+200 expect 0 system 266 138
+200 expect 1 system 266 26
+200 expect 0 system 267 139
+200 expect 1 system 267 27
+200 expect 0 system 268 140
+200 expect 1 system 268 28
+200 expect 0 system 269 141
+200 expect 1 system 269 29
+200 expect 0 system 270 142
+200 expect 1 system 270 30
+200 expect 0 system 271 143
+200 expect 1 system 271 31
+200 expect 0 system 241 16
+200 expect 1 system 241 16
+220 reset 1
+300 end
