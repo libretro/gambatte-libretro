@@ -68,6 +68,7 @@ void GB::Priv::full_init(bool const clearSram) {
     * one out, as for a state from before the event was saved. */
    state.mem.blitTime = disabled_time;
    state.mem.blanklcd = false;
+   state.ppu.oamReaderLastChange = SaveState::PPU::oam_reader_last_change_unset;
    
    cpu.mem_.bootloader.reset();
    cpu.mem_.bootloader.set_address_space_start((void*)cpu.rombank0_ptr());
@@ -160,6 +161,7 @@ bool GB::loadState(const void *data, size_t size) {
     * with. disabled_time is the "this state predates the field" sentinel. */
    state.mem.blitTime = disabled_time;
    state.mem.blanklcd = false;
+   state.ppu.oamReaderLastChange = SaveState::PPU::oam_reader_last_change_unset;
 #ifdef HAVE_NETWORK
    state.mem.serialize_value = 0xFF;
 #endif

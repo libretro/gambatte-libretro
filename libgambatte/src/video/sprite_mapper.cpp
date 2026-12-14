@@ -131,7 +131,14 @@ void SpriteMapper::OamReader::loadState(SaveState const &ss, unsigned char const
 	oamram_ = oamram;
 	largeSpritesSrc_ = ss.mem.ioamhram.get()[0x140] >> 2 & 1;
 	lu_ = ss.ppu.enableDisplayM0Time;
-	change(lu_);
+
+	/* Whether the reader still has OAM to rescan, and from where, is part of
+	 * the machine: a state that lacks it, or holds a position the reader
+	 * cannot be at, rescans a whole lap from lu_ as a load always did. */
+	if (ss.ppu.oamReaderLastChange <= 80 || ss.ppu.oamReaderLastChange == 0xFF)
+		lastChange_ = ss.ppu.oamReaderLastChange;
+	else
+		change(lu_);
 }
 
 void SpriteMapper::OamReader::enableDisplay(unsigned long cc)

@@ -117,6 +117,11 @@ struct SaveState {
       
 		unsigned long videoCycles;
 		unsigned long enableDisplayM0Time;
+		/* Where the OAM reader last saw OAM change, or 0xFF for nowhere.
+		 * A state written before it was saved carries
+		 * oam_reader_last_change_unset, and the reader rescans as it did. */
+		enum { oam_reader_last_change_unset = 0xFE };
+		unsigned char oamReaderLastChange;
 		unsigned short lastM0Time;
 		unsigned short nextM0Irq;
 		unsigned short tileword;

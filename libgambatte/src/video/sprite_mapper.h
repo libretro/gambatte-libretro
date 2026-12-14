@@ -89,7 +89,10 @@ private:
 		unsigned char const * spritePosBuf() const { return buf_; }
 		void setStatePtrs(SaveState &state);
 		void enableDisplay(unsigned long cc);
-		void saveState(SaveState &state) const { state.ppu.enableDisplayM0Time = lu_; }
+		void saveState(SaveState &state) const {
+			state.ppu.enableDisplayM0Time = lu_;
+			state.ppu.oamReaderLastChange = lastChange_;
+		}
 		void loadState(SaveState const &ss, unsigned char const *oamram);
 		bool inactivePeriodAfterDisplayEnable(unsigned long cc) const { return cc < lu_; }
 		unsigned lineTime() const { return lyCounter_.lineTime(); }
