@@ -1770,7 +1770,8 @@ void retro_init(void)
    else
       gambatte_log_set_cb(NULL);
 
-#ifdef HAVE_NETWORK
+#if defined(HAVE_NETWORK) && !defined(DUAL_MODE)
+   /* DUAL_MODE runs no linked frame, so it attaches nothing. */
    {
       static struct retro_link_interface link;
       const struct retro_link_interface *given;
@@ -3179,6 +3180,13 @@ bool retro_load_game(const struct retro_game_info *info)
 #ifdef HAVE_NETWORK
    /* A Game Boy Advance runs these games and leaves the window out. */
    gb_has_infrared = gb.isCgb() && !(flags & gambatte::GB::GBA_CGB);
+
+   /* An attached port appends the link's block to the state. */
+   if (gb_link_serial.available())
+   {
+      uint64_t quirks = RETRO_SERIALIZATION_QUIRK_CORE_VARIABLE_SIZE;
+      environ_cb(RETRO_ENVIRONMENT_SET_SERIALIZATION_QUIRKS, &quirks);
+   }
 #endif
 
    rom_path = info->path ? info->path : "";
