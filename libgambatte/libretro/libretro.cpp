@@ -1966,9 +1966,13 @@ bool retro_unserialize(const void *data, size_t size)
     * it was saved carries 0, a fresh schedule. */
    frame_pacing_set(gb.pacingCarry());
 
-   /* Zero out frame-blend history so ghost trails from the
-    * pre-load timeline don't bleed into the loaded state. */
-   reset_frame_blending_buffers();
+   /* The frame-blend history is the pictures last shown, not machine
+    * state, and is left as it is: run-ahead loads every frame, and
+    * zeroing it there blended every shown frame with black (the LCD
+    * ghosting modes came out at two thirds brightness), at the cost
+    * of clearing up to four frame buffers and three float planes per
+    * load. A load into another timeline fades the old pictures out
+    * within four frames, as the LCD would. */
 
    return true;
 }
