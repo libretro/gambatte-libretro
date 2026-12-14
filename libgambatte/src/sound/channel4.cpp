@@ -59,8 +59,11 @@ void Channel4::Lfsr::updateBackupCounter(unsigned long const cc) {
 				unsigned const xored = ((reg_ ^ reg_ >> 1) << (7 - periods)) & 0x7F;
 				reg_ = (reg_ >> periods & ~(0x80 - (0x80 >> periods))) | xored | xored << 8;
 			} else {
-				while (periods > 15) {
-					reg_ = reg_ ^ reg_ >> 1;
+				// Fifteen steps replace every bit: bit i becomes bit i ^ bit i+1,
+				// and bit 14 also takes the first new bit, bit 0 ^ bit 1.
+				while (periods >= 15) {
+					unsigned const xored = reg_ ^ reg_ >> 1;
+					reg_ = (xored ^ (xored & 1) << 14) & 0x7FFF;
 					periods -= 15;
 				}
 
