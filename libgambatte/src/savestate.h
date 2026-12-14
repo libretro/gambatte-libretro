@@ -237,6 +237,13 @@ struct SaveState {
 		unsigned char modeflag;
 		bool irReceivingPulse;
 	} huc3;
+
+	/* The frontend's frame pacing, which decides whether a frontend frame
+	 * runs the machine or repeats the last picture: part of the timeline, so a
+	 * load resumes the same schedule. 0 in a state written before it. */
+	struct Frontend {
+		unsigned long pacingCarry;
+	} frontend;
 };
 
 }

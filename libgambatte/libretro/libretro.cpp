@@ -131,6 +131,31 @@ bool use_official_bootloader = false;
 #define SOUND_SAMPLES_PER_FRAME   35112
 /* We request 2064 samples from each call of GB::runFor() */
 #define SOUND_SAMPLES_PER_RUN     2064
+
+/* retro_run repeats a frame once the samples run reach another whole
+ * frame's worth, so all that decides it is the samples run less a frame's
+ * worth per frame shown: that is what a state carries. */
+static INLINE long frame_pacing_carry(void)
+{
+   return (long)((int64_t)libretro_samples_count
+         - (int64_t)libretro_frames_count * SOUND_SAMPLES_PER_FRAME);
+}
+
+static INLINE void frame_pacing_set(long carry)
+{
+   if (carry >= 0)
+   {
+      libretro_samples_count = (uint64_t)carry;
+      libretro_frames_count  = 0;
+   }
+   else
+   {
+      libretro_frames_count  = (uint64_t)((-(int64_t)carry
+            + SOUND_SAMPLES_PER_FRAME - 1) / SOUND_SAMPLES_PER_FRAME);
+      libretro_samples_count = (uint64_t)((int64_t)carry
+            + (int64_t)libretro_frames_count * SOUND_SAMPLES_PER_FRAME);
+   }
+}
 /* Native GB/GBC hardware audio sample rate (~2 MHz) */
 #define SOUND_SAMPLE_RATE_NATIVE  (VIDEO_REFRESH_RATE * (double)SOUND_SAMPLES_PER_FRAME)
 
@@ -1901,6 +1926,7 @@ bool retro_serialize(void *data, size_t size)
    if (size != retro_serialize_size())
       return false;
 
+   gb.setPacingCarry(frame_pacing_carry());
    gb.saveState(data);
    return true;
 }
@@ -1935,10 +1961,10 @@ bool retro_unserialize(const void *data, size_t size)
       CC_init();
    audio_out_buffer_pos = 0;
 
-   /* Frame-pacing counters track audio-vs-video sample totals
-    * over the lifetime of the running session; the loaded state
-    * carries no such ratio so reset them too. */
-   frame_pacing_reset();
+   /* The state carries the frame pacing, so the frames that follow
+    * run or repeat as they did after the save; one written before
+    * it was saved carries 0, a fresh schedule. */
+   frame_pacing_set(gb.pacingCarry());
 
    /* Zero out frame-blend history so ghost trails from the
     * pre-load timeline don't bleed into the loaded state. */

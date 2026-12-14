@@ -118,6 +118,10 @@ public:
     * buffer. Returns true on success. */
    bool loadState(const void *data, size_t size);
    size_t stateSize() const;
+   /* The frontend's frame-pacing carry, saved with the state: set it
+    * before saveState, read it after a loadState. */
+   void setPacingCarry(long carry);
+   long pacingCarry() const;
 
    void setColorCorrection(bool enable);
    void setColorCorrectionMode(unsigned colorCorrectionMode);

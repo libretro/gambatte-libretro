@@ -29,9 +29,10 @@ namespace gambatte {
 struct GB::Priv {
 	CPU cpu;
 	int stateNo;
+	unsigned long pacingCarry;
 	bool gbaCgbMode;
 	
-	Priv() : stateNo(1), gbaCgbMode(false) {}
+	Priv() : stateNo(1), pacingCarry(0), gbaCgbMode(false) {}
 
    void full_init(bool clearSram = true);
 };
@@ -168,6 +169,7 @@ bool GB::loadState(const void *data, size_t size) {
 
    if (StateSaver::loadState(state, data, size)) {
       p_->cpu.loadState(state);
+      p_->pacingCarry = state.frontend.pacingCarry;
       p_->cpu.mem_.bootloader.choosebank(state.mem.ioamhram.get()[0x150] != 0xFF);
       return true;
    }
@@ -178,7 +180,20 @@ void GB::saveState(void *data) {
    SaveState state(zeroedState);
    p_->cpu.setStatePtrs(state);
    p_->cpu.saveState(state);
+   state.frontend.pacingCarry = p_->pacingCarry;
    StateSaver::saveState(state, data);
+}
+
+void GB::setPacingCarry(long carry) {
+   p_->pacingCarry = static_cast<unsigned long>(carry) & 0xFFFFFFFFul;
+}
+
+long GB::pacingCarry() const {
+   unsigned long const carry = p_->pacingCarry & 0xFFFFFFFFul;
+
+   return carry & 0x80000000ul
+        ? -static_cast<long>((~carry + 1) & 0xFFFFFFFFul)
+        : static_cast<long>(carry);
 }
 
 size_t GB::stateSize() const {
