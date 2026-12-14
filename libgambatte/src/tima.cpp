@@ -33,7 +33,9 @@ Tima::Tima()
 }
 
 void Tima::saveState(SaveState &state) const {
-	state.mem.timaLastUpdate = lastUpdate_;
+	/* With the timer stopped nothing reads lastUpdate_, and starting it sets
+	 * it, so 0 then rather than wherever the last tick left it. */
+	state.mem.timaLastUpdate = (tac_ & 4) ? lastUpdate_ : 0;
 	state.mem.tmatime = tmatime_;
 }
 
