@@ -748,8 +748,13 @@ namespace gambatte
    void Cartridge::saveState(SaveState &state) const
    {
       mbc->saveState(state.mem);
-      rtc_.saveState(state);
-      huc3_.saveState(state);
+      if (!isSachen_ && hasRtc(memptrs_.romdata()[0x147]))
+      {
+         if (huc3_.isHuC3())
+            huc3_.saveState(state);
+         else
+            rtc_.saveState(state);
+      }
    }
 
    void Cartridge::loadState(const SaveState &state)
