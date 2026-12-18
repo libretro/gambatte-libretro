@@ -499,6 +499,7 @@ extern "C" {
 #define GAMBATTE_GB_LINK_MODE_LABEL_AR NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_AR NULL
 #define GAMBATTE_GB_LINK_MODE_INFO_0_AR NULL
+#define OPTION_VAL_LINK_CABLE_AR NULL
 #define OPTION_VAL_NOT_CONNECTED_AR NULL
 #define OPTION_VAL_NETWORK_SERVER_AR "خادم الشبكة"
 #define OPTION_VAL_NETWORK_CLIENT_AR "عميل الشبكة"
@@ -1361,6 +1362,7 @@ struct retro_core_option_v2_definition option_defs_ar[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_AR },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_AR },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_AR },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_AR },
@@ -2135,6 +2137,7 @@ struct retro_core_options_v2 options_ar = {
 #define GAMBATTE_GB_LINK_MODE_LABEL_AST NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_AST NULL
 #define GAMBATTE_GB_LINK_MODE_INFO_0_AST NULL
+#define OPTION_VAL_LINK_CABLE_AST NULL
 #define OPTION_VAL_NOT_CONNECTED_AST NULL
 #define OPTION_VAL_NETWORK_SERVER_AST NULL
 #define OPTION_VAL_NETWORK_CLIENT_AST NULL
@@ -2997,6 +3000,7 @@ struct retro_core_option_v2_definition option_defs_ast[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_AST },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_AST },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_AST },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_AST },
@@ -3312,7 +3316,7 @@ struct retro_core_options_v2 options_ast = {
 /* RETRO_LANGUAGE_BE */
 
 #define CATEGORY_GB_LINK_LABEL_BE NULL
-#define CATEGORY_GB_LINK_INFO_0_BE "Наладкі сеткавага (мультыплэера) Game Link."
+#define CATEGORY_GB_LINK_INFO_0_BE NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_BE "Каларызацыя GB"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_BE "Уключае каларызацыю гульняў Game Boy. 'Аўта' выбірае 'найлепшую' (найболей падыходную/маляўнічую) палітру. 'GBC' выкарыстоўвае для гульні прадусталяваную палітру Game Boy Color ці, пры яе адсутнасці, 'GBC - Dark Green'. 'SGB' выкарыстоўвае для гульні прадусталяваную палітру Super Game Boy ці, пры яе адсутнасці, 'SGB - 1A'. 'Убудаваная' выкарыстоўвае опцыю 'Убудаваная палітра'. 'Кастомная' загружае карыстальніцкую палітру з сістэмнага каталога."
 #define OPTION_VAL_AUTO_BE "Аўта"
@@ -3767,10 +3771,11 @@ struct retro_core_options_v2 options_ast = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_BE "Інтэнсіўнасць аддачы кантролера"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_BE "Уключае эфекты тактыльнай аддачы для гульняў з падтрымкай (Pokemon Pinball, Perfect Dark...)."
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_BE "Паказваць налады Game Link"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_BE "Уключае настройку сеткавых параметраў (мультыплэера) Game Link. Для прымянення змен патрабуецца пераключыць хуткае меню."
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_BE NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_BE "Рэжым Game Link"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_BE "Рэжым сувязі"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_BE "Пры ўключэнні Game Link усталёўвае рэжым сервера або кліента для запушчанага ядра."
+#define GAMBATTE_GB_LINK_MODE_INFO_0_BE NULL
+#define OPTION_VAL_LINK_CABLE_BE NULL
 #define OPTION_VAL_NOT_CONNECTED_BE "Падлучэнне адсутнічае"
 #define OPTION_VAL_NETWORK_SERVER_BE "Сеткавы сервер"
 #define OPTION_VAL_NETWORK_CLIENT_BE "Сеткавы кліент"
@@ -4633,6 +4638,7 @@ struct retro_core_option_v2_definition option_defs_be[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_BE },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_BE },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_BE },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_BE },
@@ -5407,6 +5413,7 @@ struct retro_core_options_v2 options_be = {
 #define GAMBATTE_GB_LINK_MODE_LABEL_BG NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_BG NULL
 #define GAMBATTE_GB_LINK_MODE_INFO_0_BG NULL
+#define OPTION_VAL_LINK_CABLE_BG NULL
 #define OPTION_VAL_NOT_CONNECTED_BG NULL
 #define OPTION_VAL_NETWORK_SERVER_BG NULL
 #define OPTION_VAL_NETWORK_CLIENT_BG NULL
@@ -6269,6 +6276,7 @@ struct retro_core_option_v2_definition option_defs_bg[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_BG },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_BG },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_BG },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_BG },
@@ -6584,7 +6592,7 @@ struct retro_core_options_v2 options_bg = {
 /* RETRO_LANGUAGE_CA */
 
 #define CATEGORY_GB_LINK_LABEL_CA NULL
-#define CATEGORY_GB_LINK_INFO_0_CA "Canvia les opcions de connexió (multijugador) mitjançant el cable Game Link."
+#define CATEGORY_GB_LINK_INFO_0_CA NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_CA "Coloració de GB"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_CA "Habilita la coloració dels jocs de Game Boy. 'Automàtic' selecciona la millor paleta de colors (més apropiada). 'GBC' selecciona la paleta específica de Game Boy Color si està definida, si no, es fa servir 'GBC- Dark Green'. 'SGB' selecciona la paleta dissenyada per Super Game Boy si està definida, si no, es fa servir 'SGB 1A'. 'Interna' fa servir la paleta interna del nucli. 'Personalitzar' carrega una paleta de colors personalitzada de la carpeta del sistema."
 #define OPTION_VAL_AUTO_CA "Automàtic"
@@ -7039,10 +7047,11 @@ struct retro_core_options_v2 options_bg = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_CA "Força de la vibració del controlador"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_CA "Activa els efectes de resposta hàptica en aquells jocs que siguin compatibles (Pokemon Pinball, Perfect Dark,...)."
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_CA "Mostrar la configuració de Game Link"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_CA "Activa la configuració d'opcions del cable Game Link. NOTA: És necessari sortir i tornar a entrar al menú ràpid per a que el canvi tingui efecte."
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_CA NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CA "Mode de cable Game Link"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_CA "Mode de connexió"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_CA "En activar la funció de xarxa del cable Game Link, aquesta opció especifica quina instància ha de fer de servidor i quina de client."
+#define GAMBATTE_GB_LINK_MODE_INFO_0_CA NULL
+#define OPTION_VAL_LINK_CABLE_CA NULL
 #define OPTION_VAL_NOT_CONNECTED_CA "Sense connexió"
 #define OPTION_VAL_NETWORK_SERVER_CA "Servidor de xarxa"
 #define OPTION_VAL_NETWORK_CLIENT_CA "Client de xarxa"
@@ -7905,6 +7914,7 @@ struct retro_core_option_v2_definition option_defs_ca[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_CA },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_CA },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_CA },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_CA },
@@ -8220,7 +8230,7 @@ struct retro_core_options_v2 options_ca = {
 /* RETRO_LANGUAGE_CHS */
 
 #define CATEGORY_GB_LINK_LABEL_CHS "游戏链接"
-#define CATEGORY_GB_LINK_INFO_0_CHS "更改网络化游戏连接（多人游戏）设置。"
+#define CATEGORY_GB_LINK_INFO_0_CHS NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_CHS "GB 色彩化"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_CHS "启用 Game Boy 游戏的色彩化功能。“自动”会选取“最佳”（最鲜艳/最合适）的调色板。“GBC”会在游戏有预设的 SGB/GBC 调色板时选择特定于该游戏的 Game Boy Color 调色板，否则选择“GBC - 深绿色”。“SGB”会在游戏有预设的 SGB 调色板时选择特定于该游戏的 Super Game Boy 调色板，否则选择“SGB - 1A”。“内部”使用“内部调色板”核心选项。“自定义”从系统目录加载用户创建的调色板。"
 #define OPTION_VAL_AUTO_CHS "自动"
@@ -8675,10 +8685,11 @@ struct retro_core_options_v2 options_ca = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_CHS "控制器震动强度"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_CHS "为支持的游戏（如《宝可梦弹珠台》、《完美黑暗》等）启用触觉反馈效果。"
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_CHS "显示游戏连接设置"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_CHS "启用网络化游戏连接（多人游戏）选项的配置。注意：可能需要切换快速菜单才能使此设置生效。"
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_CHS NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CHS "游戏连接模式"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_CHS "连接模式"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_CHS "当启用网络化游戏连接功能时，指定当前实例应作为服务器还是客户端运行。"
+#define GAMBATTE_GB_LINK_MODE_INFO_0_CHS NULL
+#define OPTION_VAL_LINK_CABLE_CHS NULL
 #define OPTION_VAL_NOT_CONNECTED_CHS "未连接"
 #define OPTION_VAL_NETWORK_SERVER_CHS "网络服务器"
 #define OPTION_VAL_NETWORK_CLIENT_CHS "网络客户端"
@@ -9541,6 +9552,7 @@ struct retro_core_option_v2_definition option_defs_chs[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_CHS },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_CHS },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_CHS },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_CHS },
@@ -9856,7 +9868,7 @@ struct retro_core_options_v2 options_chs = {
 /* RETRO_LANGUAGE_CHT */
 
 #define CATEGORY_GB_LINK_LABEL_CHT "連線主機連接"
-#define CATEGORY_GB_LINK_INFO_0_CHT "變更連線對戰時主機連接的設定。"
+#define CATEGORY_GB_LINK_INFO_0_CHT NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_CHT "Game Boy著色"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_CHT "設定Game Boy遊戲的著色模式, 設定<自動>時為核心定義的配色效果, 當遊戲未定義時套用「影像配色」設定, 設定<GBC>時為GBC配色, 未定義則用深綠, 設定<SGB>時為SGB配色, 未定義則用1A, 設定<影像配色>時套用「影像配色」設定, 設定<自訂>時從系統資料夾載入自訂調色板。"
 #define OPTION_VAL_AUTO_CHT "自動"
@@ -10311,10 +10323,11 @@ struct retro_core_options_v2 options_chs = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_CHT "模擬震動強度"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_CHT "設定遊戲支援震動的震動強度, 模擬內建振動模組的卡帶, 例如「寶可夢彈珠臺(Pokemon Pinball)」。"
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_CHT "顯示連線主機連接選項"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_CHT "顯示連線對戰時主機連接相關的選項。\n注意: 此選項變更時需要重新進入核心選項才能生效。"
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_CHT NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CHT "主機連接模式"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_CHT "主機連接模式"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_CHT "設定連線對戰時核心的連接模式, 必須在未建立連線之前設定完成, <用戶端>需要設定主機端IP位址。"
+#define GAMBATTE_GB_LINK_MODE_INFO_0_CHT NULL
+#define OPTION_VAL_LINK_CABLE_CHT NULL
 #define OPTION_VAL_NOT_CONNECTED_CHT "不連接"
 #define OPTION_VAL_NETWORK_SERVER_CHT "主機端"
 #define OPTION_VAL_NETWORK_CLIENT_CHT "用戶端"
@@ -11177,6 +11190,7 @@ struct retro_core_option_v2_definition option_defs_cht[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_CHT },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_CHT },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_CHT },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_CHT },
@@ -11492,7 +11506,7 @@ struct retro_core_options_v2 options_cht = {
 /* RETRO_LANGUAGE_CS */
 
 #define CATEGORY_GB_LINK_LABEL_CS "Odkaz na Hru"
-#define CATEGORY_GB_LINK_INFO_0_CS "Změna nastavení funkce Game Link (multiplayer) v síti."
+#define CATEGORY_GB_LINK_INFO_0_CS NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_CS "GB Barevná"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_CS "Umožňuje kolorování her pro Game Boy. 'Auto' vybere 'nejlepší' (nejbarevnější/vhodnější) paletu. 'GBC' vybere paletu specifickou pro hru Game Boy Color, pokud je definována, jinak 'GBC - tmavě zelená'. 'SGB' vybere paletu specifickou pro hru Super Game Boy, pokud je definována, jinak 'SGB - 1A'. 'Internal' používá základní volbu 'Internal Palette'. 'Vlastní' načte paletu vytvořenou uživatelem ze systémového adresáře."
 #define OPTION_VAL_AUTO_CS NULL
@@ -11947,10 +11961,11 @@ struct retro_core_options_v2 options_cht = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_CS "Síla Vibrace Ovladače"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_CS "Povoluje efekty haptické zpětné vazby pro podporované hry (Pokemon Pinball, Perfect Dark...)."
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_CS "Zobrazit Nastavení Propojení Hry"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_CS "Povolení konfigurace možností síťového propojení hry (multiplayer). POZNÁMKA: Aby se toto nastavení projevilo, může být nutné přepnout Rychlé Menu."
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_CS NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CS "Režim Propojení Hry"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_CS "Režim Propojení"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_CS "Při povolování funkce síťového propojení her zadejte, zda má aktuální instance běžet jako server nebo klient."
+#define GAMBATTE_GB_LINK_MODE_INFO_0_CS NULL
+#define OPTION_VAL_LINK_CABLE_CS NULL
 #define OPTION_VAL_NOT_CONNECTED_CS "Nepřipojeno"
 #define OPTION_VAL_NETWORK_SERVER_CS "Síťový Server"
 #define OPTION_VAL_NETWORK_CLIENT_CS "Síťový Klient"
@@ -12813,6 +12828,7 @@ struct retro_core_option_v2_definition option_defs_cs[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_CS },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_CS },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_CS },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_CS },
@@ -13587,6 +13603,7 @@ struct retro_core_options_v2 options_cs = {
 #define GAMBATTE_GB_LINK_MODE_LABEL_CY NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_CY NULL
 #define GAMBATTE_GB_LINK_MODE_INFO_0_CY NULL
+#define OPTION_VAL_LINK_CABLE_CY NULL
 #define OPTION_VAL_NOT_CONNECTED_CY NULL
 #define OPTION_VAL_NETWORK_SERVER_CY NULL
 #define OPTION_VAL_NETWORK_CLIENT_CY NULL
@@ -14449,6 +14466,7 @@ struct retro_core_option_v2_definition option_defs_cy[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_CY },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_CY },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_CY },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_CY },
@@ -15223,6 +15241,7 @@ struct retro_core_options_v2 options_cy = {
 #define GAMBATTE_GB_LINK_MODE_LABEL_DA NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_DA NULL
 #define GAMBATTE_GB_LINK_MODE_INFO_0_DA NULL
+#define OPTION_VAL_LINK_CABLE_DA NULL
 #define OPTION_VAL_NOT_CONNECTED_DA NULL
 #define OPTION_VAL_NETWORK_SERVER_DA NULL
 #define OPTION_VAL_NETWORK_CLIENT_DA NULL
@@ -16085,6 +16104,7 @@ struct retro_core_option_v2_definition option_defs_da[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_DA },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_DA },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_DA },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_DA },
@@ -16400,7 +16420,7 @@ struct retro_core_options_v2 options_da = {
 /* RETRO_LANGUAGE_DE */
 
 #define CATEGORY_GB_LINK_LABEL_DE "Spiel-Link"
-#define CATEGORY_GB_LINK_INFO_0_DE "Konfiguriert vernetzte \"Game Boy Spiele Link\" (Mehrspieler) Optionen."
+#define CATEGORY_GB_LINK_INFO_0_DE NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_DE "GB-Einfärbung"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_DE "Aktiviert die Einfärbung von Game Boy Spielen. 'Automatisch' wählt die 'beste' (am buntesten/angemessenste) Palette. 'GBC' wählt spielspezifische Game Boy Color Palette aus, wenn sie definiert ist, ansonsten 'GBC - Dunkelgrün'. 'SGB' wählt spielspezifische Super Game Boy Palette falls definiert, ansonsten 'SGB - 1A'. 'Intern' verwendet 'Interne Farbpalette' Core-Einstellung. 'Benutzerdefiniert' lädt benutzerdefinierte Palette aus dem Systemverzeichnis."
 #define OPTION_VAL_AUTO_DE NULL
@@ -16855,10 +16875,11 @@ struct retro_core_options_v2 options_da = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_DE "Controller Vibrationsstärke"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_DE "Aktiviert haptische Feedback-Effekte für unterstützte Spiele (Pokemon Pinball, Perfect Dark...)."
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_DE "Spiel-Link-Einstellungen anzeigen"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_DE "Aktiviert die Konfiguration von vernetzten Spiele-Link (Mehrspieler-Optionen). HINWEIS: Das Schnellmenü muss eingeschaltet sein, damit diese Einstellung wirksam wird."
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_DE NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_DE "Spiel-Link-Modus"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_DE "Link-Modus"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_DE "Legt beim Aktivieren von vernetzten Spiel-Link-Funktionen fest, ob die aktuelle Instanz als Server oder Client ausgeführt werden soll."
+#define GAMBATTE_GB_LINK_MODE_INFO_0_DE NULL
+#define OPTION_VAL_LINK_CABLE_DE NULL
 #define OPTION_VAL_NOT_CONNECTED_DE "Nicht verbunden"
 #define OPTION_VAL_NETWORK_SERVER_DE "Netzwerk-Server"
 #define OPTION_VAL_NETWORK_CLIENT_DE "Netzwerk-Client"
@@ -17721,6 +17742,7 @@ struct retro_core_option_v2_definition option_defs_de[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_DE },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_DE },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_DE },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_DE },
@@ -18495,6 +18517,7 @@ struct retro_core_options_v2 options_de = {
 #define GAMBATTE_GB_LINK_MODE_LABEL_EL NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_EL NULL
 #define GAMBATTE_GB_LINK_MODE_INFO_0_EL NULL
+#define OPTION_VAL_LINK_CABLE_EL NULL
 #define OPTION_VAL_NOT_CONNECTED_EL NULL
 #define OPTION_VAL_NETWORK_SERVER_EL "Διακομιστής Δικτύου"
 #define OPTION_VAL_NETWORK_CLIENT_EL NULL
@@ -19357,6 +19380,7 @@ struct retro_core_option_v2_definition option_defs_el[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_EL },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_EL },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_EL },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_EL },
@@ -20131,6 +20155,7 @@ struct retro_core_options_v2 options_el = {
 #define GAMBATTE_GB_LINK_MODE_LABEL_EN NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_EN NULL
 #define GAMBATTE_GB_LINK_MODE_INFO_0_EN NULL
+#define OPTION_VAL_LINK_CABLE_EN NULL
 #define OPTION_VAL_NOT_CONNECTED_EN NULL
 #define OPTION_VAL_NETWORK_SERVER_EN NULL
 #define OPTION_VAL_NETWORK_CLIENT_EN NULL
@@ -20993,6 +21018,7 @@ struct retro_core_option_v2_definition option_defs_en[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_EN },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_EN },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_EN },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_EN },
@@ -21308,7 +21334,7 @@ struct retro_core_options_v2 options_en = {
 /* RETRO_LANGUAGE_EO */
 
 #define CATEGORY_GB_LINK_LABEL_EO NULL
-#define CATEGORY_GB_LINK_INFO_0_EO "Ŝanĝi agordojn pri reta Game Link (plurludanta)."
+#define CATEGORY_GB_LINK_INFO_0_EO NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_EO "Kolorigo de GB"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_EO "Ebligas kolorigon de ludoj de Game Boy. \"Aŭtomate\" elektas la \"plej bonan\" (plej koloran/taŭgan) paletron. \"GBC\" elektas lud-specifan paletron de Game Boy Color se definita; alikaze, \"GBC - Malhele verda\". \"SGB\" elektas ludspecifan paletron de Super Game Boy se definita, alikaze \"SGB - 1A\". \"Interna\" uzas la kernan opcion \"Interna paletro\". \"Propra\" ŝargas uzantkreitan paletron el sistema dosierujo."
 #define OPTION_VAL_AUTO_EO "Aŭtomata"
@@ -21763,10 +21789,11 @@ struct retro_core_options_v2 options_en = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_EO "Forto de regila vibrado"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_EO "Ebligas tuŝretrokupladadajn efikojn por subtenataj ludoj (Pokémon Pinball, Perfect Dark...)."
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_EO "Montri agordojn de Game Link"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_EO "Ebligi konfiguron de opcioj de reta Game Link (plurludanto). NOTO: Rapida menuo povus ebzoni esti ŝaltita por ke ĉi tiu agordo efikiĝu."
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_EO NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_EO "Reĝimo Game Link"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_EO "Reĝimo de ligado"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_EO "Kiam ebligante funkciaron de reta Game Link, specifi se la kuranta apero devus ruliĝi kiel servilo aŭ kliento."
+#define GAMBATTE_GB_LINK_MODE_INFO_0_EO NULL
+#define OPTION_VAL_LINK_CABLE_EO NULL
 #define OPTION_VAL_NOT_CONNECTED_EO "Ne konektita"
 #define OPTION_VAL_NETWORK_SERVER_EO "Reta servilo"
 #define OPTION_VAL_NETWORK_CLIENT_EO "Reta kliento"
@@ -22629,6 +22656,7 @@ struct retro_core_option_v2_definition option_defs_eo[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_EO },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_EO },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_EO },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_EO },
@@ -22944,7 +22972,7 @@ struct retro_core_options_v2 options_eo = {
 /* RETRO_LANGUAGE_ES */
 
 #define CATEGORY_GB_LINK_LABEL_ES NULL
-#define CATEGORY_GB_LINK_INFO_0_ES "Cambia las opciones de la conexión (multijugador) mediante cable Game Link."
+#define CATEGORY_GB_LINK_INFO_0_ES NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_ES "Coloración de GB"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_ES "Permite colorear los juegos para Game Boy. Selección automática selecciona la paleta más colorida o adecuada. GBC selecciona la paleta diseñada para Game Boy Color si existe, de lo contrario utilizará GBC verde oscuro. SGB selecciona la paleta diseñada para Super Game Boy si existe, de lo contrario utilizará SGB 1A. Interna usará la opción Paleta interna del núcleo. Personalizar carga una paleta personalizada del directorio del sistema."
 #define OPTION_VAL_AUTO_ES "Automático"
@@ -23399,10 +23427,11 @@ struct retro_core_options_v2 options_eo = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_ES "Fuerza de la vibración del mando"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_ES "Activa los efectos de respuesta háptica en aquellos juegos que sean compatibles con la misma (Pokémon Pinball, Perfect Dark...)."
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_ES "Mostrar ajustes del cable Game Link"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_ES "Permite configurar las opciones de la conexión (multijugador) en red por cable Game Link. NOTA: es necesario salir y volver a entrar del menú rápido para que el cambio surta efecto."
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_ES NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_ES "Modo de cable Game Link"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_ES "Modo de conexión"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_ES "Cuando se active la función de red del cable Game Link, esta opción especifica qué instancia debería hacer de servidor o de cliente."
+#define GAMBATTE_GB_LINK_MODE_INFO_0_ES NULL
+#define OPTION_VAL_LINK_CABLE_ES NULL
 #define OPTION_VAL_NOT_CONNECTED_ES "Sin conexión"
 #define OPTION_VAL_NETWORK_SERVER_ES "Servidor de red"
 #define OPTION_VAL_NETWORK_CLIENT_ES "Cliente de red"
@@ -24265,6 +24294,7 @@ struct retro_core_option_v2_definition option_defs_es[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_ES },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_ES },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_ES },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_ES },
@@ -25039,6 +25069,7 @@ struct retro_core_options_v2 options_es = {
 #define GAMBATTE_GB_LINK_MODE_LABEL_FA NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_FA NULL
 #define GAMBATTE_GB_LINK_MODE_INFO_0_FA NULL
+#define OPTION_VAL_LINK_CABLE_FA NULL
 #define OPTION_VAL_NOT_CONNECTED_FA NULL
 #define OPTION_VAL_NETWORK_SERVER_FA NULL
 #define OPTION_VAL_NETWORK_CLIENT_FA NULL
@@ -25901,6 +25932,7 @@ struct retro_core_option_v2_definition option_defs_fa[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_FA },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_FA },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_FA },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_FA },
@@ -26216,7 +26248,7 @@ struct retro_core_options_v2 options_fa = {
 /* RETRO_LANGUAGE_FI */
 
 #define CATEGORY_GB_LINK_LABEL_FI NULL
-#define CATEGORY_GB_LINK_INFO_0_FI "Muuta verkotettuja Game Link (moninpeli) -asetuksia."
+#define CATEGORY_GB_LINK_INFO_0_FI NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_FI "GB-väritys"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_FI "Mahdollistaa Game Boy -pelien värityksen. 'Automaattinen' valitsee 'parhaan' (värikkäimmän/sopivimman) paletin. 'GBC' valitsee pelikohtaisen Game Boy Color -paletin, jos sellainen on määritelty, muuten 'GBC - Dark Green'. 'SGB' valitsee pelikohtaisen Super Game Boy -paletin, jos määritelty, muuten valitaan 'SGB - 1A'. 'Sisäinen' käyttää 'Sisäinen paletti' -ydinasetusta. 'Mukautettu' lataa käyttäjän luoman paletin järjestelmäkansiosta."
 #define OPTION_VAL_AUTO_FI "Automaattinen"
@@ -26675,6 +26707,7 @@ struct retro_core_options_v2 options_fa = {
 #define GAMBATTE_GB_LINK_MODE_LABEL_FI NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_FI NULL
 #define GAMBATTE_GB_LINK_MODE_INFO_0_FI NULL
+#define OPTION_VAL_LINK_CABLE_FI NULL
 #define OPTION_VAL_NOT_CONNECTED_FI "Ei yhdistetty"
 #define OPTION_VAL_NETWORK_SERVER_FI "Verkkopalvelin"
 #define OPTION_VAL_NETWORK_CLIENT_FI "Verkkoasiakas"
@@ -27537,6 +27570,7 @@ struct retro_core_option_v2_definition option_defs_fi[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_FI },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_FI },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_FI },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_FI },
@@ -27852,7 +27886,7 @@ struct retro_core_options_v2 options_fi = {
 /* RETRO_LANGUAGE_FR */
 
 #define CATEGORY_GB_LINK_LABEL_FR "Câble link"
-#define CATEGORY_GB_LINK_INFO_0_FR "Changer les réglages du câble link en réseau (multijoueur)."
+#define CATEGORY_GB_LINK_INFO_0_FR NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_FR "Colorisation GB"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_FR "Active la colorisation des jeux Game Boy. 'Auto' sélectionne la 'meilleure' palette (la plus colorée/appropriée). 'GBC' sélectionne la palette Game Boy Color spécifique au jeu si elle est définie, sinon 'GBC - Vert foncé'. 'SGB' sélectionne la palette Super Game Boy spécifique au jeu si elle est définie, sinon 'SGB - 1A'. 'Interne' utilise l'option du cœur 'Palette interne'. 'Personnalisée' charge la palette créée par l'utilisateur à partir du dossier système."
 #define OPTION_VAL_AUTO_FR NULL
@@ -28307,10 +28341,11 @@ struct retro_core_options_v2 options_fi = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_FR "Intensité de la vibration manette"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_FR "Active les effets de retour haptique pour les jeux pris en charge (Pokémon Pinball, Perfect Dark...)."
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_FR "Afficher les paramètres du câble link"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_FR "Activer la configuration des options du câble link en réseau (multijoueur). REMARQUE : Le menu rapide peut avoir besoin d'être réouvert pour que ce paramètre prenne effet."
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_FR NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_FR "Mode du câble link"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_FR "Mode liaison"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_FR "Lors de l'activation de la fonctionnalité du câble link en réseau, spécifier si l'instance actuelle doit s'exécuter en tant que serveur ou client."
+#define GAMBATTE_GB_LINK_MODE_INFO_0_FR NULL
+#define OPTION_VAL_LINK_CABLE_FR NULL
 #define OPTION_VAL_NOT_CONNECTED_FR "Non connecté"
 #define OPTION_VAL_NETWORK_SERVER_FR "Serveur réseau"
 #define OPTION_VAL_NETWORK_CLIENT_FR "Client réseau"
@@ -29173,6 +29208,7 @@ struct retro_core_option_v2_definition option_defs_fr[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_FR },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_FR },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_FR },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_FR },
@@ -29488,7 +29524,7 @@ struct retro_core_options_v2 options_fr = {
 /* RETRO_LANGUAGE_GA */
 
 #define CATEGORY_GB_LINK_LABEL_GA "Nasc Cluiche"
-#define CATEGORY_GB_LINK_INFO_0_GA "Athraigh socruithe líonraithe Game Link (il-imreoir)."
+#define CATEGORY_GB_LINK_INFO_0_GA "Athraigh socruithe na naisc chluiche (ilimreora)."
 #define GAMBATTE_GB_COLORIZATION_LABEL_GA "Dathú GB"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_GA "Cumasaíonn sé dathú cluichí Game Boy. Roghnaíonn 'Auto' an pailéad 'is fearr' (is ildaite/is oiriúnaí). Roghnaíonn 'GBC' pailéad datha Game Boy atá sainiúil don chluiche má tá sé sainmhínithe, nó 'GBC - Glas Dorcha'. Roghnaíonn 'SGB' pailéad Super Game Boy atá sainiúil don chluiche má tá sé sainmhínithe, nó 'SGB - 1A'. Úsáideann 'Internal' an rogha lárnach 'Internal Palette'. Luchtóidh 'Saincheaptha' pailéad a chruthaigh an t-úsáideoir ón eolaire córais."
 #define OPTION_VAL_AUTO_GA "Uathoibríoch"
@@ -29943,10 +29979,11 @@ struct retro_core_options_v2 options_fr = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_GA "Neart Rumble an Rialaitheora"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_GA "Cumasaíonn sé éifeachtaí aiseolais haptic do chluichí a dtacaítear leo (Pokémon Pinball, Perfect Dark...)."
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_GA "Taispeáin Socruithe Nasc Cluiche"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_GA "Cumasaigh cumraíocht roghanna Game Link líonraithe (il-imreoir). TABHAIR FAOI DEARA: B’fhéidir go mbeadh ort an Roghchlár Tapa a athrú chun an socrú seo a chur i bhfeidhm."
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_GA "Cumasaigh cumraíocht roghanna Game Link (il-imreoir), Link Cable ina measc. NÓTA: D’fhéadfadh sé go mbeadh gá an 'Quick Menu' a oscailt agus a dhúnadh chun go dtiocfaidh an socrú seo i bhfeidhm."
 #define GAMBATTE_GB_LINK_MODE_LABEL_GA "Mód Nasc Cluiche"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_GA "Mód Nasc"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_GA "Agus feidhmiúlacht Game Link líonraithe á cumasú, sonraigh an rithfidh an t-eiseamláir reatha mar fhreastalaí nó mar chliant."
+#define GAMBATTE_GB_LINK_MODE_INFO_0_GA "An chaoi a ndéanann an Game Boy seo nasc le ceann eile. Má roghnaítear 'Not Connected', fágtar an port nasctha folamh. Chun an Game Boy seo a nascadh le ceann eile atá ag rith sa chomhéadan céanna, roghnaigh 'Link Cable' don dá cheann; is é an comhéadan a chinneann cén gléas a nascann le cé acu, agus ní mór dó tacú leis an gcomhéadan nasctha. Mura dtacaíonn sé leis, feidhmeoidh an rogha 'Link Cable' mar 'Not Connected'. Ar an taobh eile, nascann an dá mhodh 'Network' dhá chomhéadan le chéile trí soicéad; feidhmíonn ceann amháin mar fhfreastalaí agus an ceann eile mar chliant."
+#define OPTION_VAL_LINK_CABLE_GA "Cábla Naisc"
 #define OPTION_VAL_NOT_CONNECTED_GA "Gan Ceangail"
 #define OPTION_VAL_NETWORK_SERVER_GA "Freastalaí Líonra"
 #define OPTION_VAL_NETWORK_CLIENT_GA "Cliant Líonra"
@@ -30809,6 +30846,7 @@ struct retro_core_option_v2_definition option_defs_ga[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_GA },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_GA },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_GA },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_GA },
@@ -31124,7 +31162,7 @@ struct retro_core_options_v2 options_ga = {
 /* RETRO_LANGUAGE_GL */
 
 #define CATEGORY_GB_LINK_LABEL_GL NULL
-#define CATEGORY_GB_LINK_INFO_0_GL "(Multixogador) Cambiar a configuración do Game Link."
+#define CATEGORY_GB_LINK_INFO_0_GL NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_GL "Colorización GB"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_GL "Permite a coloración dos xogos de Game Boy. \"Automático\" selecciona a paleta \"mellor\" (máis colorida/apropiada). \"GBC\" selecciona a paleta de cores de Game Boy específica do xogo se está definida, se non, \"GBC - Verde escuro\". \"SGB\" selecciona a paleta de Super Game Boy específica do xogo se está definida, se non, \"SGB - 1A\". \"Interno\" usa a opción básica \"Paleta interna\". 'Personalizado' carga a paleta creada polo usuario desde o directorio do sistema."
 #define OPTION_VAL_AUTO_GL NULL
@@ -31579,10 +31617,11 @@ struct retro_core_options_v2 options_ga = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_GL "Controlador Rumble Strength"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_GL "Permite efectos de retroalimentación háptica para xogos compatibles (Pokemon Pinball, Perfect Dark...)."
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_GL "Amosa a configuración do Game Link"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_GL "Activa a configuración das opcións do Game Link en rede (multixogador). NOTA: O menú rápido necesitaría estar activado para que esta configuración surta efecto."
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_GL NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_GL "Modo Game Link"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_GL "Modo de ligazón"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_GL "Cando se activa a funcionalidade Game Link en rede, especifica se a instancia actual debería correr como servidor ou como cliente."
+#define GAMBATTE_GB_LINK_MODE_INFO_0_GL NULL
+#define OPTION_VAL_LINK_CABLE_GL NULL
 #define OPTION_VAL_NOT_CONNECTED_GL "Non conectada"
 #define OPTION_VAL_NETWORK_SERVER_GL "Servidor de rede"
 #define OPTION_VAL_NETWORK_CLIENT_GL "Cliente de rede"
@@ -32445,6 +32484,7 @@ struct retro_core_option_v2_definition option_defs_gl[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_GL },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_GL },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_GL },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_GL },
@@ -33219,6 +33259,7 @@ struct retro_core_options_v2 options_gl = {
 #define GAMBATTE_GB_LINK_MODE_LABEL_HE NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_HE NULL
 #define GAMBATTE_GB_LINK_MODE_INFO_0_HE NULL
+#define OPTION_VAL_LINK_CABLE_HE NULL
 #define OPTION_VAL_NOT_CONNECTED_HE NULL
 #define OPTION_VAL_NETWORK_SERVER_HE NULL
 #define OPTION_VAL_NETWORK_CLIENT_HE NULL
@@ -34081,6 +34122,7 @@ struct retro_core_option_v2_definition option_defs_he[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_HE },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_HE },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_HE },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_HE },
@@ -34855,6 +34897,7 @@ struct retro_core_options_v2 options_he = {
 #define GAMBATTE_GB_LINK_MODE_LABEL_HR NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_HR NULL
 #define GAMBATTE_GB_LINK_MODE_INFO_0_HR NULL
+#define OPTION_VAL_LINK_CABLE_HR NULL
 #define OPTION_VAL_NOT_CONNECTED_HR NULL
 #define OPTION_VAL_NETWORK_SERVER_HR NULL
 #define OPTION_VAL_NETWORK_CLIENT_HR NULL
@@ -35717,6 +35760,7 @@ struct retro_core_option_v2_definition option_defs_hr[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_HR },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_HR },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_HR },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_HR },
@@ -36032,7 +36076,7 @@ struct retro_core_options_v2 options_hr = {
 /* RETRO_LANGUAGE_HU */
 
 #define CATEGORY_GB_LINK_LABEL_HU NULL
-#define CATEGORY_GB_LINK_INFO_0_HU "A Game Link (multiplayer) hálózati beállításai."
+#define CATEGORY_GB_LINK_INFO_0_HU NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_HU "GB színezés"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_HU "A Game Boy játékok színezése. Automatikus: a \"legjobb\" (legszínesebb/legmegfelelőbb) plaetta. GBC: játékspecifikus Game Boy Color paletta ha van, egyébként GBC-sötétzöld. SGB: játékspecifikus Super Game Boy paletta ha van, egyébként SGB-1A. Belső: a Belső paletta mag beállítás használata. Egyedi: felhasználó által kreált paletta a rendszerkönyvtárból."
 #define OPTION_VAL_AUTO_HU "Automatikus"
@@ -36487,10 +36531,11 @@ struct retro_core_options_v2 options_hr = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_HU "Kontroller rezgés erőssége"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_HU "A tapintható visszajelzés engedélyezése a támogatott játékokban (Pokemon Pinball, Perfect Dark...)."
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_HU "Game Link beállítások"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_HU "A hálózatos Game Link (többjátékosos) beállításai. Figyelem: a változtatás életbelépéséhez újra be kell lépni a gyorsmenübe."
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_HU NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_HU "Game Link módja"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_HU "A kapcsolat módja"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_HU "Hálózatos Game Link funkció engedélyezésekor ez a példány szerverként vagy kliensként fusson."
+#define GAMBATTE_GB_LINK_MODE_INFO_0_HU NULL
+#define OPTION_VAL_LINK_CABLE_HU NULL
 #define OPTION_VAL_NOT_CONNECTED_HU "Nincs kapcsolat"
 #define OPTION_VAL_NETWORK_SERVER_HU "Hálózati szerver"
 #define OPTION_VAL_NETWORK_CLIENT_HU "Hálózati kliens"
@@ -37353,6 +37398,7 @@ struct retro_core_option_v2_definition option_defs_hu[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_HU },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_HU },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_HU },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_HU },
@@ -38127,6 +38173,7 @@ struct retro_core_options_v2 options_hu = {
 #define GAMBATTE_GB_LINK_MODE_LABEL_ID NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_ID NULL
 #define GAMBATTE_GB_LINK_MODE_INFO_0_ID NULL
+#define OPTION_VAL_LINK_CABLE_ID NULL
 #define OPTION_VAL_NOT_CONNECTED_ID NULL
 #define OPTION_VAL_NETWORK_SERVER_ID NULL
 #define OPTION_VAL_NETWORK_CLIENT_ID NULL
@@ -38989,6 +39036,7 @@ struct retro_core_option_v2_definition option_defs_id[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_ID },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_ID },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_ID },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_ID },
@@ -39304,7 +39352,7 @@ struct retro_core_options_v2 options_id = {
 /* RETRO_LANGUAGE_IT */
 
 #define CATEGORY_GB_LINK_LABEL_IT NULL
-#define CATEGORY_GB_LINK_INFO_0_IT "Cambia le impostazioni di Game Link (multiplayer) in rete."
+#define CATEGORY_GB_LINK_INFO_0_IT NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_IT "Colorazione GB"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_IT "Abilita la colorazione dei giochi di Game Boy. 'Auto' seleziona la tavolozza 'migliore' (più colorata/appropriata). 'GBC' seleziona la tavolozza Game-specific Game Boy Color se definita, altrimenti 'GBC - Dark Green'. 'SGB' seleziona la tavolozza Super Game Boy specifica il gioco se definita, altrimenti 'SGB - 1A'. 'Internal' utilizza l'opzione core 'Tavolozza interna'. 'Personalizza' carica la tavolozza creata dall'utente dalla directory di sistema."
 #define OPTION_VAL_AUTO_IT NULL
@@ -39759,10 +39807,11 @@ struct retro_core_options_v2 options_id = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_IT "Forza di vibrazione del controller"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_IT "Abilita effetti di feedback tattili per i giochi supportati (Pokemon Pinball, Perfect Dark...)."
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_IT "Mostra Impostazioni del Game Link"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_IT "Abilita la configurazione delle opzioni di collegamento di gioco in rete (multiplayer). NOTA: potrebbe essere necessario attivare il menu rapido affinché questa impostazione abbia effetto."
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_IT NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_IT "Modalità Game Link"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_IT "Modalità Collegamento"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_IT "Quando si attiva la funzionalità di Game Link in rete, specificare se l'istanza corrente debba essere eseguita come server o client."
+#define GAMBATTE_GB_LINK_MODE_INFO_0_IT NULL
+#define OPTION_VAL_LINK_CABLE_IT NULL
 #define OPTION_VAL_NOT_CONNECTED_IT "Non Connesso"
 #define OPTION_VAL_NETWORK_SERVER_IT "Server Di Rete"
 #define OPTION_VAL_NETWORK_CLIENT_IT "Client Di Rete"
@@ -40625,6 +40674,7 @@ struct retro_core_option_v2_definition option_defs_it[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_IT },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_IT },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_IT },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_IT },
@@ -40940,7 +40990,7 @@ struct retro_core_options_v2 options_it = {
 /* RETRO_LANGUAGE_JA */
 
 #define CATEGORY_GB_LINK_LABEL_JA "通信"
-#define CATEGORY_GB_LINK_INFO_0_JA "ネットワーク通信 (マルチプレイヤー) の設定を変更します。"
+#define CATEGORY_GB_LINK_INFO_0_JA NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_JA "GB 配色"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_JA "[自動] は [ベスト] (最もカラフルで適切) なパレットを選択します。[GBC] は、定義されている場合は GBC パレットを、そうでない場合は [GBC - 暗緑] を使用します。[SGB] は、定義されている場合は SGB パレットを、そうでない場合は [SGB-1A] を使用します。[内蔵] は [内蔵パレット] オプションを使用し、[カスタム] はユーザーが作成したパレットをシステムディレクトリから読み込みます。"
 #define OPTION_VAL_AUTO_JA "自動"
@@ -41395,10 +41445,11 @@ struct retro_core_options_v2 options_it = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_JA "コントローラーの振動の強さ"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_JA "対応しているゲーム (ポケモンピンボール, パーフェクトダークなど) で触覚フィードバック効果を有効にします。"
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_JA "通信設定を表示"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_JA "ネットワーク通信 (マルチプレイヤー) オプションの設定を有効にします。注意: この設定を有効にするには、クイックメニューを開き直す必要があります。"
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_JA NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_JA "ゲームリンクモード"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_JA "リンクモード"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_JA "ネットワーク通信機能を有効にする場合、現在のインスタンスをサーバーまたはクライアントとして実行するかどうかを指定します。"
+#define GAMBATTE_GB_LINK_MODE_INFO_0_JA NULL
+#define OPTION_VAL_LINK_CABLE_JA NULL
 #define OPTION_VAL_NOT_CONNECTED_JA "接続されていません"
 #define OPTION_VAL_NETWORK_SERVER_JA "ネットワークサーバー"
 #define OPTION_VAL_NETWORK_CLIENT_JA "ネットワーククライアント"
@@ -42261,6 +42312,7 @@ struct retro_core_option_v2_definition option_defs_ja[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_JA },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_JA },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_JA },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_JA },
@@ -42576,7 +42628,7 @@ struct retro_core_options_v2 options_ja = {
 /* RETRO_LANGUAGE_KO */
 
 #define CATEGORY_GB_LINK_LABEL_KO "게임 통신"
-#define CATEGORY_GB_LINK_INFO_0_KO "온라인 '게임 통신' (멀티플레이어) 옵션을 설정합니다."
+#define CATEGORY_GB_LINK_INFO_0_KO NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_KO "GB 색상화"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_KO "Game Boy 게임을 색상화합니다. '자동'은 최선의(가장 색이 도드라지고 적절한) 팔레트를 선택합니다. 'GBC'는 Game Boy Color에 정의된 팔레트가 있을 경우 해당 팔레트를, 없을 경우 'GBC - 어두운 초록'을 사용합니다. 'SGB'는 Super Game Boy에 정의된 팔레트가 있을 경우 해당 팔레트를, 없을 경우 'SGB - 1A'를 사용합니다. '내장'은 '내장 팔레트' 코어 옵션을 사용합니다. '사용자 정의'는 시스템 디렉토리에서 사용자 정의 팔레트를 불러옵니다."
 #define OPTION_VAL_AUTO_KO "자동"
@@ -43031,10 +43083,11 @@ struct retro_core_options_v2 options_ja = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_KO "컨트롤러 진동 강도"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_KO "지원되는 게임(Pokemon Pinball, Perfect Dark 등)에서 햅틱 피드백 효과를 활성화합니다."
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_KO "게임 통신 설정 표시"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_KO "'게임 통신' (멀티플레이어) 설정을 활성화합니다. 주의: 이 설정은 빠른 메뉴를 껐다 켜야 반영됩니다."
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_KO NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_KO "게임 통신 모드"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_KO "통신 모드"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_KO "'게임 통신' 기능을 사용할 때, 현재 인스턴스가 서버로 구동될 것인지 클라이언트로 구동될 것인지 지정합니다."
+#define GAMBATTE_GB_LINK_MODE_INFO_0_KO NULL
+#define OPTION_VAL_LINK_CABLE_KO NULL
 #define OPTION_VAL_NOT_CONNECTED_KO "연결되지 않음"
 #define OPTION_VAL_NETWORK_SERVER_KO "네트워크 서버"
 #define OPTION_VAL_NETWORK_CLIENT_KO "네트워크 클라이언트"
@@ -43897,6 +43950,7 @@ struct retro_core_option_v2_definition option_defs_ko[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_KO },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_KO },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_KO },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_KO },
@@ -44671,6 +44725,7 @@ struct retro_core_options_v2 options_ko = {
 #define GAMBATTE_GB_LINK_MODE_LABEL_NL NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_NL NULL
 #define GAMBATTE_GB_LINK_MODE_INFO_0_NL NULL
+#define OPTION_VAL_LINK_CABLE_NL NULL
 #define OPTION_VAL_NOT_CONNECTED_NL NULL
 #define OPTION_VAL_NETWORK_SERVER_NL NULL
 #define OPTION_VAL_NETWORK_CLIENT_NL NULL
@@ -45533,6 +45588,7 @@ struct retro_core_option_v2_definition option_defs_nl[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_NL },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_NL },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_NL },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_NL },
@@ -45848,7 +45904,7 @@ struct retro_core_options_v2 options_nl = {
 /* RETRO_LANGUAGE_NO */
 
 #define CATEGORY_GB_LINK_LABEL_NO NULL
-#define CATEGORY_GB_LINK_INFO_0_NO "Endre innstillinger for Game Link (flerspiller)."
+#define CATEGORY_GB_LINK_INFO_0_NO NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_NO "GB Fargelegging"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_NO "Aktiverer fargelegging av Game Boy spill. 'Auto' velger den beste (mest fargerike/tilhørige) paletten. 'GBC' velger spill-spesifikk Game Boy Color palett hvis definert, hvis ikke 'GBC - Mørk Grønn'. 'SGB' velger spill-spesifikk Super Game Boy palett hvis definert, ellers 'SGB - 1A'. 'Intern' bruker 'Intern Palett' kjerne alternativ. 'Egendefinert' laster inn bruker-opprettet palett fra katalogen."
 #define OPTION_VAL_AUTO_NO NULL
@@ -46307,6 +46363,7 @@ struct retro_core_options_v2 options_nl = {
 #define GAMBATTE_GB_LINK_MODE_LABEL_NO NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_NO NULL
 #define GAMBATTE_GB_LINK_MODE_INFO_0_NO NULL
+#define OPTION_VAL_LINK_CABLE_NO NULL
 #define OPTION_VAL_NOT_CONNECTED_NO NULL
 #define OPTION_VAL_NETWORK_SERVER_NO NULL
 #define OPTION_VAL_NETWORK_CLIENT_NO NULL
@@ -47169,6 +47226,7 @@ struct retro_core_option_v2_definition option_defs_no[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_NO },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_NO },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_NO },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_NO },
@@ -47943,6 +48001,7 @@ struct retro_core_options_v2 options_no = {
 #define GAMBATTE_GB_LINK_MODE_LABEL_OR NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_OR NULL
 #define GAMBATTE_GB_LINK_MODE_INFO_0_OR NULL
+#define OPTION_VAL_LINK_CABLE_OR NULL
 #define OPTION_VAL_NOT_CONNECTED_OR NULL
 #define OPTION_VAL_NETWORK_SERVER_OR NULL
 #define OPTION_VAL_NETWORK_CLIENT_OR NULL
@@ -48805,6 +48864,7 @@ struct retro_core_option_v2_definition option_defs_or[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_OR },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_OR },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_OR },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_OR },
@@ -49120,7 +49180,7 @@ struct retro_core_options_v2 options_or = {
 /* RETRO_LANGUAGE_PL */
 
 #define CATEGORY_GB_LINK_LABEL_PL NULL
-#define CATEGORY_GB_LINK_INFO_0_PL "Zmień opcje sieciowego Game Link (multiplayer)."
+#define CATEGORY_GB_LINK_INFO_0_PL NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_PL "Koloryzacja GB"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_PL "Włącza koloryzację gier Game Boy. 'Automatyczna' wybiera 'najlepszą' paletę (najbardziej kolorową/właściwą). 'GBC' wybiera paletę kolorów specyficzną dla gry na Game Boy Color, jeśli jest zdefiniowana, w przeciwnym razie wybierana jest 'GBC - Ciemny Zielony'. 'SGB' wybiera paletę Super Game Boy, jeśli jest zdefiniowana, w przeciwnym razie wybierana jest 'SGB - 1A', 'Wewnętrzna' wykorzystuje podstawową opcję 'Wewnętrzna paleta'. 'Własna' ładuje paletę utworzoną przez użytkownika z katalogu systemowego."
 #define OPTION_VAL_AUTO_PL "Automatyczna"
@@ -49575,10 +49635,11 @@ struct retro_core_options_v2 options_or = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_PL "Siła wibracji kontrolera"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_PL "Włącza efekty wibracji dla wspieranych gier (Pokemon Pinball, Perfect Dark...)."
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_PL "Pokaż ustawienia Game Link"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_PL "Włącz konfigurację sieciowego Game Link (multiplayer). UWAGA: Szybkie menu może wymagać przełączenia, aby to ustawienie przyniosło efekt."
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_PL NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_PL "Tryb Game Link"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_PL "Tryb łączenia"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_PL "Podczas włączania funkcjonalności sieciowego Game Link, określ czy aktualne instancja powinna działać jako klient czy serwer."
+#define GAMBATTE_GB_LINK_MODE_INFO_0_PL NULL
+#define OPTION_VAL_LINK_CABLE_PL NULL
 #define OPTION_VAL_NOT_CONNECTED_PL "Nie połączono"
 #define OPTION_VAL_NETWORK_SERVER_PL "Serwer sieciowy"
 #define OPTION_VAL_NETWORK_CLIENT_PL "Klient sieciowy"
@@ -50441,6 +50502,7 @@ struct retro_core_option_v2_definition option_defs_pl[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_PL },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_PL },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_PL },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_PL },
@@ -50756,7 +50818,7 @@ struct retro_core_options_v2 options_pl = {
 /* RETRO_LANGUAGE_PT_BR */
 
 #define CATEGORY_GB_LINK_LABEL_PT_BR NULL
-#define CATEGORY_GB_LINK_INFO_0_PT_BR "Altera as configurações do Game Link (multijogador) em rede."
+#define CATEGORY_GB_LINK_INFO_0_PT_BR NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_PT_BR "Colorização do GB"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_PT_BR "Ativa a coloração de jogos de Game Boy. \"Automática\" seleciona a paleta mais colorida/adequada. \"GBC\" seleciona a paleta de Game Boy Color especifica do jogo caso exista, senão existir, \"GBC — Verde Escuro\". \"SGB\" seleciona a paleta de Super Game Boy especifica do jogo caso exista, senão existir, \"SGB — 1A\". \"Interna\" usa a configuração \"Paleta interna\". \"Personalizada\" carrega a paleta personalizada no diretório do sistema."
 #define OPTION_VAL_AUTO_PT_BR "Automática"
@@ -51211,10 +51273,11 @@ struct retro_core_options_v2 options_pl = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_PT_BR "Força da vibração do controle"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_PT_BR "Permite os efeitos de vibração em jogos compatíveis (Pokemon Pinball, Perfect Dark etc.)."
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_PT_BR "Mostrar configurações do Game Link"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_PT_BR "Habilita as configurações do Game Link (multijogador) em rede.\nOBSERVAÇÃO: requer reabrir menu rápido."
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_PT_BR NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_PT_BR "Modo do Game Link"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_PT_BR "Modo de conexão"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_PT_BR "Define se o modo de conexão deve executado como um servidor ou cliente."
+#define GAMBATTE_GB_LINK_MODE_INFO_0_PT_BR NULL
+#define OPTION_VAL_LINK_CABLE_PT_BR NULL
 #define OPTION_VAL_NOT_CONNECTED_PT_BR "Sem conexão"
 #define OPTION_VAL_NETWORK_SERVER_PT_BR "Servidor"
 #define OPTION_VAL_NETWORK_CLIENT_PT_BR "Cliente"
@@ -52077,6 +52140,7 @@ struct retro_core_option_v2_definition option_defs_pt_br[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_PT_BR },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_PT_BR },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_PT_BR },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_PT_BR },
@@ -52851,6 +52915,7 @@ struct retro_core_options_v2 options_pt_br = {
 #define GAMBATTE_GB_LINK_MODE_LABEL_PT_PT NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_PT_PT NULL
 #define GAMBATTE_GB_LINK_MODE_INFO_0_PT_PT NULL
+#define OPTION_VAL_LINK_CABLE_PT_PT NULL
 #define OPTION_VAL_NOT_CONNECTED_PT_PT NULL
 #define OPTION_VAL_NETWORK_SERVER_PT_PT NULL
 #define OPTION_VAL_NETWORK_CLIENT_PT_PT NULL
@@ -53713,6 +53778,7 @@ struct retro_core_option_v2_definition option_defs_pt_pt[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_PT_PT },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_PT_PT },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_PT_PT },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_PT_PT },
@@ -54028,7 +54094,7 @@ struct retro_core_options_v2 options_pt_pt = {
 /* RETRO_LANGUAGE_RU */
 
 #define CATEGORY_GB_LINK_LABEL_RU NULL
-#define CATEGORY_GB_LINK_INFO_0_RU "Настройки сетевого мультиплеера Game Link."
+#define CATEGORY_GB_LINK_INFO_0_RU NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_RU "Колоризация GB"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_RU "Включает колоризацию игр Game Boy. 'Авто' выбирает 'наилучшую' (наиболее подходящую/красочную) палитру. 'GBC' использует для игры предустановленную палитру Game Boy Color или, при её отсутствии, 'GBC - Dark Green'. 'SGB' использует для игры предустановленную палитру Super Game Boy или, при её отсутствии, 'SGB - 1A'. 'Встроенная' использует опцию 'Встроенная палитра'. 'Кастомная' загружает пользовательскую палитру из системного каталога."
 #define OPTION_VAL_AUTO_RU "Автоматически"
@@ -54483,10 +54549,11 @@ struct retro_core_options_v2 options_pt_pt = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_RU "Интенсивность отдачи контроллера"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_RU "Включает эффекты тактильной отдачи для игр с поддержкой (Pokemon Pinball, Perfect Dark...)."
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_RU "Показывать настройки Game Link"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_RU "Включает настройку сетевых параметров мультиплеера Game Link. Для применения изменений требуется переключить быстрое меню."
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_RU NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_RU "Режим Game Link"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_RU "Режим связи"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_RU "При включении Game Link устанавливает режима сервера или клиента для запущенного ядра."
+#define GAMBATTE_GB_LINK_MODE_INFO_0_RU NULL
+#define OPTION_VAL_LINK_CABLE_RU NULL
 #define OPTION_VAL_NOT_CONNECTED_RU "Не подключено"
 #define OPTION_VAL_NETWORK_SERVER_RU "Сетевой сервер"
 #define OPTION_VAL_NETWORK_CLIENT_RU "Сетевой клиент"
@@ -55349,6 +55416,7 @@ struct retro_core_option_v2_definition option_defs_ru[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_RU },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_RU },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_RU },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_RU },
@@ -55664,7 +55732,7 @@ struct retro_core_options_v2 options_ru = {
 /* RETRO_LANGUAGE_SK */
 
 #define CATEGORY_GB_LINK_LABEL_SK NULL
-#define CATEGORY_GB_LINK_INFO_0_SK "Zmení nastavenia sieťového Game Link (multiplayer)."
+#define CATEGORY_GB_LINK_INFO_0_SK "Zmena nastavení Game Link (hra viacerých hráčov)."
 #define GAMBATTE_GB_COLORIZATION_LABEL_SK "Kolorizácia GB"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_SK "Povolí kolorizáciu hier Game Boy. 'Auto' zvolí 'najlepšiu' (najfarebnejšiu/najvhodnejšiu) paletu. 'GBC' zvolí hre špecifickú paletu Game Boy Color, ak je definovaná, inak 'GBC - Dark Green'. 'SGB' zvolí hre špecifickú paletu Super Game Boy, ak je definovaná, inak 'SGB - 1A'. 'Internal' použije možnosť 'Internal Palette' jadra. 'Custom' načíta používateľom vytvorenú paletu zo systémového adresára."
 #define OPTION_VAL_AUTO_SK NULL
@@ -56119,10 +56187,11 @@ struct retro_core_options_v2 options_ru = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_SK "Sila vibrácií ovládača"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_SK "Povolí efekty haptickej spätnej väzby pre podporované hry (Pokémon Pinball, Perfect Dark...)."
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_SK "Zobraziť nastavenia Game Link"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_SK "Povolí konfiguráciu možností sieťového Game Link (multiplayer). POZNÁMKA: Pre uplatnenie tohto nastavenia môže byť potrebné prepnúť Quick Menu."
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_SK "Povolí nastavenie volieb Game Link (hra viacerých hráčov) vrátane Link Cable. POZNÁMKA: Na prejavenie tohto nastavenia môže byť potrebné prepnúť Rýchlu ponuku."
 #define GAMBATTE_GB_LINK_MODE_LABEL_SK "Režim Game Link"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_SK "Režim Link"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_SK "Pri povolení sieťovej funkcie Game Link určuje, či má aktuálna inštancia bežať ako server alebo klient."
+#define GAMBATTE_GB_LINK_MODE_INFO_0_SK "Ako sa tento Game Boy spojí s iným. Nepripojené nechá linkový port prázdny. Ak chcete prepojiť tento Game Boy káblom s iným, ktorý beží v tom istom frontende, zvoľte pre oba Link Cable; čo je s čím prepojené, určuje frontend, ktorý musí podporovať linkové rozhranie, a kde ho nepodporuje, správa sa Link Cable ako Nepripojené. Dva sieťové režimy namiesto toho spoja dva frontendy cez socket, jeden beží ako server a druhý ako klient."
+#define OPTION_VAL_LINK_CABLE_SK NULL
 #define OPTION_VAL_NOT_CONNECTED_SK "Nepripojené"
 #define OPTION_VAL_NETWORK_SERVER_SK "Sieťový server"
 #define OPTION_VAL_NETWORK_CLIENT_SK "Sieťový klient"
@@ -56985,6 +57054,7 @@ struct retro_core_option_v2_definition option_defs_sk[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_SK },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_SK },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_SK },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_SK },
@@ -57759,6 +57829,7 @@ struct retro_core_options_v2 options_sk = {
 #define GAMBATTE_GB_LINK_MODE_LABEL_SR NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_SR NULL
 #define GAMBATTE_GB_LINK_MODE_INFO_0_SR NULL
+#define OPTION_VAL_LINK_CABLE_SR NULL
 #define OPTION_VAL_NOT_CONNECTED_SR NULL
 #define OPTION_VAL_NETWORK_SERVER_SR NULL
 #define OPTION_VAL_NETWORK_CLIENT_SR NULL
@@ -58621,6 +58692,7 @@ struct retro_core_option_v2_definition option_defs_sr[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_SR },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_SR },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_SR },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_SR },
@@ -58936,7 +59008,7 @@ struct retro_core_options_v2 options_sr = {
 /* RETRO_LANGUAGE_SV */
 
 #define CATEGORY_GB_LINK_LABEL_SV "Spellänk"
-#define CATEGORY_GB_LINK_INFO_0_SV "Ändra inställningar för nätverksspel (flerspelarläge)."
+#define CATEGORY_GB_LINK_INFO_0_SV "Ändra inställningarna för Game Link (flerspelarläge)."
 #define GAMBATTE_GB_COLORIZATION_LABEL_SV "GB Färgläggning"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_SV "Aktiverar färgläggning av Game Boy-spel. \"Auto\" väljer den \"bästa\" (mest färgglada/lämpliga) paletten. \"GBC\" väljer spelspecifik Game Boy Color-palett om definierad, annars \"GBC - Mörkgrön\". \"SGB\" väljer spelspecifik Super Game Boy-palett om definierad, annars \"SGB - 1A\". \"Intern\" använder \"Intern palett\" kärninställningen. \"Anpassad\" läser in användarskapad palett från systemkatalogen."
 #define OPTION_VAL_AUTO_SV "Automatiskt"
@@ -59391,10 +59463,11 @@ struct retro_core_options_v2 options_sr = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_SV "Vibrationsstyrka för handkontroll"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_SV "Aktiverar haptisk återkoppling i spel som stöds, till exempel Pokemon Pinball och Perfect Dark."
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_SV "Visa Game Link-inställningar"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_SV "Aktivera konfiguration av nätverksbaserade Game Link-alternativ (flerspelare). OBS: Snabbmenyn kan behöva växlas för att denna inställning ska börja gälla."
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_SV "Aktivera konfiguration av alternativen för Game Link (flerspelarläge), bland annat Länkkabel. OBS: Du kan behöva växla snabbmenyn för att inställningen ska börja gälla."
 #define GAMBATTE_GB_LINK_MODE_LABEL_SV "Game Link-läge"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_SV "Länkläge"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_SV "När du aktiverar nätverksfunktionen Spellänk (Game Link) ska du ange om den aktuella instansen ska köras som server eller klient."
+#define GAMBATTE_GB_LINK_MODE_INFO_0_SV "Så här ansluter den här Game Boy-enheten till en annan. Inte ansluten lämnar länkporten tom. Om du vill ansluta den med kabel till en annan Game Boy som körs i samma gränssnitt väljer du Länkkabel för båda. Gränssnittet avgör hur enheterna kopplas ihop och måste ha stöd för länkningsgränssnittet. Om stöd saknas fungerar Länkkabel som Inte ansluten. De två nätverkslägena ansluter i stället två gränssnitt via en socket: det ena körs som server och det andra som klient."
+#define OPTION_VAL_LINK_CABLE_SV "Länkkabel"
 #define OPTION_VAL_NOT_CONNECTED_SV "Inte ansluten"
 #define OPTION_VAL_NETWORK_SERVER_SV "Nätverksserver"
 #define OPTION_VAL_NETWORK_CLIENT_SV "Nätverksklient"
@@ -60257,6 +60330,7 @@ struct retro_core_option_v2_definition option_defs_sv[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_SV },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_SV },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_SV },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_SV },
@@ -60572,7 +60646,7 @@ struct retro_core_options_v2 options_sv = {
 /* RETRO_LANGUAGE_TH */
 
 #define CATEGORY_GB_LINK_LABEL_TH NULL
-#define CATEGORY_GB_LINK_INFO_0_TH "เปลี่ยนการตั้งค่าเชื่อมต่อ Game Link ผ่านเครือข่าย (ผู้เล่นหลายคน)"
+#define CATEGORY_GB_LINK_INFO_0_TH NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_TH "การใส่สีให้กับ GB"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_TH "เปิดใช้งานการใส่สีให้กับเกม Game Boy. 'อัตโนมัติ' จะเลือกชุดสีที่ 'ดีที่สุด' (มีสีสัน/เหมาะสมที่สุด). 'GBC' จะเลือกชุดสีเฉพาะของ Game Boy Color หากมีการระบุไว้, มิเช่นนั้นจะใช้ 'GBC - Dark Green'. 'SGB' จะเลือกชุดสีเฉพาะของ Super Game Boy หากมีการระบุไว้, มิเช่นนั้นจะใช้ 'SGB - 1A'. 'ภายใน' จะใช้ตัวเลือกคอร์ 'Internal Palette'. 'กำหนดเอง' จะโหลดชุดสีที่ผู้ใช้สร้างขึ้นจากไดเรกทอรีระบบ."
 #define OPTION_VAL_AUTO_TH "อัตโนมัติ"
@@ -61027,10 +61101,11 @@ struct retro_core_options_v2 options_sv = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_TH "ความแรงการสั่นของคอนโทรลเลอร์"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_TH "เปิดใช้งานผลลัพธ์การสั่นสำหรับการตอบสนองเมื่อเล่นเกมที่รองรับ (Pokemon Pinball, Perfect Dark...)"
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_TH "แสดงการตั้งค่า Game Link"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_TH "เปิดใช้งานการกำหนดค่าตัวเลือก Game Link (ผู้เล่นหลายคน) ผ่านเครือข่าย หมายเหตุ: อาจจำเป็นต้องเปิด-ปิดทางลัดเพื่อให้การตั้งค่านี้มีผล"
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_TH NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_TH "โหมด Game Link"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_TH "โหมด Link"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_TH "เมื่อเปิดใช้งานฟังก์ชัน Game Link ผ่านเครือข่าย ให้ระบุว่าอินสแตนซ์ปัจจุบันควรทำงานเป็นเซิร์ฟเวอร์หรือไคลเอนต์"
+#define GAMBATTE_GB_LINK_MODE_INFO_0_TH NULL
+#define OPTION_VAL_LINK_CABLE_TH NULL
 #define OPTION_VAL_NOT_CONNECTED_TH "ไม่ได้เชื่อมต่อ"
 #define OPTION_VAL_NETWORK_SERVER_TH "เซิร์ฟเวอร์เครือข่าย"
 #define OPTION_VAL_NETWORK_CLIENT_TH "ไคลเอนต์เครือข่าย"
@@ -61893,6 +61968,7 @@ struct retro_core_option_v2_definition option_defs_th[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_TH },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_TH },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_TH },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_TH },
@@ -62208,7 +62284,7 @@ struct retro_core_options_v2 options_th = {
 /* RETRO_LANGUAGE_TR */
 
 #define CATEGORY_GB_LINK_LABEL_TR NULL
-#define CATEGORY_GB_LINK_INFO_0_TR "Ağa bağlı Game Link (çok oyunculu) ayarlarını değiştirin."
+#define CATEGORY_GB_LINK_INFO_0_TR NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_TR "GB Renklendirme"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_TR "Game Boy oyunlarının renklendirme sağlar. 'Otomatik', 'en iyi' (en renkli/uygun) paleti seçer. 'GBC', tanımlanmışsa oyuna özel Game Boy Renk paletini seçer, tanımlanmamışsa 'GBC - Koyu Yeşil' seçer. 'SGB', tanımlanmışsa oyuna özel Super Game Boy paletini seçer, yoksa 'SGB - 1A', 'Dahili', 'Dahili Palet' çekirdek seçeneğini kullanır. 'Özel', sistem dizininden kullanıcı tarafından oluşturulan paleti yükler."
 #define OPTION_VAL_AUTO_TR "Otomatik"
@@ -62663,10 +62739,11 @@ struct retro_core_options_v2 options_th = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_TR "Kontrolcü Titreşim Gücü"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_TR "Desteklenen oyunlar için titreşim efektlerini etkinleştirir (Pokemon Pinball, Perfect Dark...)."
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_TR "Game Link Ayarlarını Göster"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_TR "Ağa bağlı 'Game Link' (çok oyunculu) seçeneklerinin yapılandırmasını etkinleştirin. NOT: Bu ayarın etkili olması için Hızlı Menü üstünden değiştirilmesi gerekir."
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_TR NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_TR "Game Link Kipi"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_TR "Link Kipi"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_TR "Ağa bağlı Game Link işlevini etkinleştirirken, mevcut örneğin sunucu mu yoksa istemci olarak mı çalışacağını belirtin."
+#define GAMBATTE_GB_LINK_MODE_INFO_0_TR NULL
+#define OPTION_VAL_LINK_CABLE_TR NULL
 #define OPTION_VAL_NOT_CONNECTED_TR "Bağlı Değil"
 #define OPTION_VAL_NETWORK_SERVER_TR "Ağ Sunucusu"
 #define OPTION_VAL_NETWORK_CLIENT_TR "Ağ İstemcisi"
@@ -63529,6 +63606,7 @@ struct retro_core_option_v2_definition option_defs_tr[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_TR },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_TR },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_TR },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_TR },
@@ -64303,6 +64381,7 @@ struct retro_core_options_v2 options_tr = {
 #define GAMBATTE_GB_LINK_MODE_LABEL_TT NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_TT NULL
 #define GAMBATTE_GB_LINK_MODE_INFO_0_TT NULL
+#define OPTION_VAL_LINK_CABLE_TT NULL
 #define OPTION_VAL_NOT_CONNECTED_TT NULL
 #define OPTION_VAL_NETWORK_SERVER_TT NULL
 #define OPTION_VAL_NETWORK_CLIENT_TT NULL
@@ -65165,6 +65244,7 @@ struct retro_core_option_v2_definition option_defs_tt[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_TT },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_TT },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_TT },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_TT },
@@ -65480,7 +65560,7 @@ struct retro_core_options_v2 options_tt = {
 /* RETRO_LANGUAGE_UK */
 
 #define CATEGORY_GB_LINK_LABEL_UK "Посилання на гру"
-#define CATEGORY_GB_LINK_INFO_0_UK "Змінити налаштування мережевого посилання (мультиплеєр)."
+#define CATEGORY_GB_LINK_INFO_0_UK NULL
 #define GAMBATTE_GB_COLORIZATION_LABEL_UK "ГБ Колоризації"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_UK "Активує розфарбовування ігрових хлопців. 'Auto' обирає \"найкраще\" (найбільш кольоровий/підходять) палітру. 'GBC' вибирає палітру кольорів для ігрового хлопчика, якщо визначено, інакше 'GBC - Темний зелений'. 'SGB' вибирає палітру для ігрового користувача, якщо визначено, інакше 'SGGB - 1A'. 'Internal' використовує параметр 'Internal Palette'. 'Custom' завантажує користувацьку палітру із папки системи."
 #define OPTION_VAL_AUTO_UK "Автоматично"
@@ -65935,10 +66015,11 @@ struct retro_core_options_v2 options_tt = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_UK "Сила Рам'яних Контролів"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_UK "Вмикає тактильні ефекти для підтримуваних ігор (Pokemon Pinball, Perfect Dark...)."
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_UK "Показати параметри посилання до гри"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_UK "Введіть конфігурацію низькорівних параметрів аудіоканалів. ПРИМІТКА: Швидке Меню потрібно перемкнути для застосування цього параметру."
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_UK NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_UK "Режим посилання на гру"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_UK "Режим посилань"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_UK "При вмиканні функції мережних ігрових Link зазначте, чи повинен поточний екземпляр працювати як сервер чи клієнт."
+#define GAMBATTE_GB_LINK_MODE_INFO_0_UK NULL
+#define OPTION_VAL_LINK_CABLE_UK NULL
 #define OPTION_VAL_NOT_CONNECTED_UK "Не підключено"
 #define OPTION_VAL_NETWORK_SERVER_UK "Мережевий сервер"
 #define OPTION_VAL_NETWORK_CLIENT_UK "Мережевий клієнт"
@@ -66801,6 +66882,7 @@ struct retro_core_option_v2_definition option_defs_uk[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_UK },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_UK },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_UK },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_UK },
@@ -67575,6 +67657,7 @@ struct retro_core_options_v2 options_uk = {
 #define GAMBATTE_GB_LINK_MODE_LABEL_VAL NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_VAL NULL
 #define GAMBATTE_GB_LINK_MODE_INFO_0_VAL NULL
+#define OPTION_VAL_LINK_CABLE_VAL NULL
 #define OPTION_VAL_NOT_CONNECTED_VAL NULL
 #define OPTION_VAL_NETWORK_SERVER_VAL NULL
 #define OPTION_VAL_NETWORK_CLIENT_VAL NULL
@@ -68437,6 +68520,7 @@ struct retro_core_option_v2_definition option_defs_val[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_VAL },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_VAL },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_VAL },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_VAL },
@@ -68752,7 +68836,7 @@ struct retro_core_options_v2 options_val = {
 /* RETRO_LANGUAGE_VN */
 
 #define CATEGORY_GB_LINK_LABEL_VN NULL
-#define CATEGORY_GB_LINK_INFO_0_VN "Thay đổi cài đặt mạng Game Link (chơi nhiều người)."
+#define CATEGORY_GB_LINK_INFO_0_VN "Thay đổi thiết lập Kết nối Game Link (nhiều người chơi)."
 #define GAMBATTE_GB_COLORIZATION_LABEL_VN "Chỉnh màu GB"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_VN "Bật màu cho các game Game Boy. 'Tự động' chọn bảng màu 'phù hợp nhất' (nhiều màu hoặc phù hợp nhất). 'GBC' chọn bảng màu Game Boy Color riêng của từng game nếu có, nếu không sẽ dùng 'GBC - Xanh lá đậm'. 'SGB' chọn bảng màu Super Game Boy riêng của từng game nếu có, nếu không sẽ dùng 'SGB - 1A'. 'Nội bộ' sử dụng tùy chọn trình giả lập 'Bảng màu nội bộ'. 'Tùy chỉnh' tải bảng màu do người dùng tạo từ thư mục hệ thống."
 #define OPTION_VAL_AUTO_VN "Tự động"
@@ -69207,10 +69291,11 @@ struct retro_core_options_v2 options_val = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_VN "Độ mạnh rung của tay cầm"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_VN "Bật hiệu ứng phản hồi rung cho các trò chơi được hỗ trợ (Pokemon Pinball, Perfect Dark...)."
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_VN "Hiện cài đặt Game Link"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_VN "Bật cấu hình các tùy chọn Game Link qua mạng (nhiều người chơi). LƯU Ý: Có thể cần bật lại Menu Nhanh để thiết lập có hiệu lực."
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_VN "Cho phép cấu hình các tùy chọn Kết nối Game Link (nhiều người chơi), bao gồm cả Cáp liên kết. LƯU Ý: Có thể cần bật lại Menu nhanh để thiết lập này có hiệu lực."
 #define GAMBATTE_GB_LINK_MODE_LABEL_VN "Chế độ Game Link"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_VN "Chế độ liên kết"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_VN "Khi bật chức năng Game Link qua mạng, chỉ định thể hiện hiện tại sẽ chạy như máy chủ hoặc máy khách."
+#define GAMBATTE_GB_LINK_MODE_INFO_0_VN "Cách máy Game Boy này kết nối với một máy khác. Không kết nối sẽ để trống cổng liên kết. Để kết nối máy Game Boy này với một máy khác đang chạy trong cùng một giao diện chính bằng cáp, hãy chọn Cáp liên kết trên cả hai máy; giao diện chính sẽ quyết định hai máy được kết nối với nhau như thế nào và phải hỗ trợ giao diện liên kết. Nếu không được hỗ trợ, Cáp liên kết sẽ hoạt động như Không kết nối. Hai chế độ Mạng còn lại cho phép kết nối hai giao diện chính thông qua một kết nối mạng, trong đó một bên chạy ở chế độ máy chủ và bên còn lại chạy ở chế độ máy khách."
+#define OPTION_VAL_LINK_CABLE_VN "Cáp liên kết"
 #define OPTION_VAL_NOT_CONNECTED_VN "Chưa kết nối"
 #define OPTION_VAL_NETWORK_SERVER_VN "Mạng máy chủ"
 #define OPTION_VAL_NETWORK_CLIENT_VN "Mạng máy khách"
@@ -70073,6 +70158,7 @@ struct retro_core_option_v2_definition option_defs_vn[] = {
       NULL,
       "gb_link",
       {
+         { "Link Cable",     OPTION_VAL_LINK_CABLE_VN },
          { "Not Connected",  OPTION_VAL_NOT_CONNECTED_VN },
          { "Network Server", OPTION_VAL_NETWORK_SERVER_VN },
          { "Network Client", OPTION_VAL_NETWORK_CLIENT_VN },
