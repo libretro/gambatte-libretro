@@ -836,6 +836,35 @@ struct retro_core_option_v2_definition option_defs_us[] = {
    },
 #ifdef HAVE_NETWORK
    {
+      "gambatte_netlink_latency",
+      "Netplay Latency",
+      NULL,
+      "Optimized reduces local polling delays during Link Cable and infrared netplay on supported Windows, Linux and Android systems. This may improve multiplayer smoothness, but may increase resource and battery usage. Standard retains the normal sleep mechanism. Applies to the next netplay session; does not change the network protocol.",
+      NULL,
+      "gb_link",
+      {
+         { "standard", "Standard" },
+         { "optimized", "Optimized" },
+         { NULL, NULL },
+      },
+      "optimized"
+   },
+   {
+      "gambatte_netlink_timing",
+      "Netplay Link Timing (Restart)",
+      "Netplay Timing (Restart)",
+      "Auto uses a bounded session timeline for the three verified Japanese beatmania GB ROMs and v3j timing for all others. Both peers need the same setting and corresponding starting states. Bounded timing is byte-level compatibility, not cycle-exact cable emulation. Reconnect after loading a state or resetting.",
+      NULL,
+      "gb_link",
+      {
+         { "auto", "Auto" },
+         { "v3j", "v3j" },
+         { "bounded", "Bounded Timeline" },
+         { NULL, NULL },
+      },
+      "auto"
+   },
+   {
       "gambatte_show_gb_link_settings",
       "Show Game Link Settings",
       NULL,

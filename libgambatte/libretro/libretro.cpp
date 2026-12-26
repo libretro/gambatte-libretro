@@ -12,6 +12,7 @@
 #include "net_serial.h"
 #include "link_serial.h"
 #include "link_infrared.h"
+#include "hb_netpacket_serial.h"
 #endif
 
 #if defined(__DJGPP__) && defined(__STRICT_ANSI__)
@@ -1723,6 +1724,167 @@ static const struct retro_link_port_info *const link_port_ptrs[] = {
 };
 static int gb_NetworkPort = 12345;
 static std::string gb_NetworkClientAddr;
+
+/* Hanbang: GB link cable over a netplay room (hb_netpacket_serial.h) */
+static NetpacketSerial gb_np_serial;
+static bool gb_np_audited_beatmania = false;
+static uint32_t hb_np_crc32(const void *data, size_t size)
+{
+   const unsigned char *p = static_cast<const unsigned char *>(data);
+   uint32_t crc = 0xFFFFFFFFu;
+   for (size_t i=0; i<size; ++i) {
+      crc ^= p[i];
+      for (unsigned k=0; k<8; ++k)
+         crc = (crc >> 1) ^ (0xEDB88320u & (0u - (crc & 1u)));
+   }
+   return ~crc;
+}
+
+
+static void apply_serial_mode(void)
+{
+   if (gb_np_serial.started())
+   {
+      /* While a netplay room is open, it owns both link and infrared. */
+      gb_link_serial.stop();
+      gb_link_infrared.stop();
+      gb_net_serial.stop();
+      gb.setInfraredIO(NULL);
+      gb.setSerialIO(&gb_np_serial);
+      return;
+   }
+
+   switch(gb_serialMode)
+   {
+      case SERIAL_SERVER:
+         gb_link_serial.stop();
+         gb_net_serial.start(true, gb_NetworkPort, gb_NetworkClientAddr);
+         gb.setSerialIO(&gb_net_serial);
+         break;
+      case SERIAL_CLIENT:
+         gb_link_serial.stop();
+         gb_net_serial.start(false, gb_NetworkPort, gb_NetworkClientAddr);
+         gb.setSerialIO(&gb_net_serial);
+         break;
+      case SERIAL_LINK_CABLE:
+         /* Joining the bus is what tells it this machine's serial hardware is
+          * live. What the machine is cabled TO is the frontend's business and
+          * can change at any frame edge, which is why this is safe to do at
+          * load and never has to be repeated. */
+         gb_net_serial.stop();
+         if (gb_link_serial.start())
+            gb.setSerialIO(&gb_link_serial);
+         else
+            gb.setSerialIO(NULL);
+         break;
+      default:
+         gb_link_serial.stop();
+         gb_net_serial.stop();
+         gb.setSerialIO(NULL);
+         break;
+   }
+
+   /* The infrared port is attached with the cable's, so a machine set to
+    * Not Connected attaches nothing. */
+   if (gb_serialMode == SERIAL_LINK_CABLE && gb_has_infrared
+         && gb_link_infrared.start())
+      gb.setInfraredIO(&gb_link_infrared);
+   else
+   {
+      gb_link_infrared.stop();
+      gb.setInfraredIO(NULL);
+   }
+}
+
+static unsigned hb_np_wait_shown = 0;
+/* UTF-8 (RetroArch font has Hangul): "GB 통신: 연결됐어요" / "GB 통신: 상대가 없어 혼자 시작 · 같이 하려면 두 기기 모두 RESET" */
+#define HB_NP_MSG_LINKED "GB \xED\x86\xB5\xEC\x8B\xA0: \xEC\x97\xB0\xEA\xB2\xB0\xEB\x90\x90\xEC\x96\xB4\xEC\x9A\x94"
+#define HB_NP_MSG_SOLO "GB \xED\x86\xB5\xEC\x8B\xA0: \xEC\x83\x81\xEB\x8C\x80\xEA\xB0\x80 \xEC\x97\x86\xEC\x96\xB4 \xED\x98\xBC\xEC\x9E\x90 \xEC\x8B\x9C\xEC\x9E\x91 \xC2\xB7 \xEA\xB0\x99\xEC\x9D\xB4 \xED\x95\x98\xEB\xA0\xA4\xEB\xA9\xB4 \xEB\x91\x90 \xEA\xB8\xB0\xEA\xB8\xB0 \xEB\xAA\xA8\xEB\x91\x90 RESET"
+static void hb_np_msg(const char *text, unsigned frames)
+{
+   struct retro_message message = { text, frames };
+   environ_cb(RETRO_ENVIRONMENT_SET_MESSAGE, &message);
+}
+
+static void update_input_state(void);
+static void hb_ir_refresh_input(void)   /* v5ir: pad read again during a long IR wait */
+{
+   input_poll_cb();
+   update_input_state();
+}
+
+static void RETRO_CALLCONV hb_np_start(uint16_t client_id,
+      retro_netpacket_send_t send_fn, retro_netpacket_poll_receive_t poll_receive_fn)
+{
+   // The setting only controls local host-side waits, so peers need not
+   // agree. Read it at netplay start, not at ROM load or on each byte.
+   struct retro_variable latency = { "gambatte_netlink_latency", NULL };
+   bool optimized_waits = !(environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &latency)
+      && latency.value && !strcmp(latency.value, "standard"));
+
+   // Opt-in diagnostics on devices where environment variables are awkward
+   // (notably Android). Use the frontend's configured system directory, not
+   // the process CWD or an assumed RetroArch installation path.
+   const char *system_dir = NULL;
+   std::string trace_dir;
+   if (environ_cb(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &system_dir)
+         && system_dir && *system_dir) {
+      trace_dir = system_dir;
+      if (trace_dir[trace_dir.size()-1] != '/' && trace_dir[trace_dir.size()-1] != '\\')
+         trace_dir += '/';
+      trace_dir += "gambatte-netplay-traces";
+      if (!path_is_directory(trace_dir.c_str())) trace_dir.clear();
+   }
+
+   gb_np_serial.setIrRefresh(hb_ir_refresh_input);
+   gb_np_serial.start(client_id, send_fn, poll_receive_fn, optimized_waits,
+                     trace_dir.empty() ? NULL : trace_dir.c_str());
+   gambatte_log(RETRO_LOG_INFO, "GB netplay latency: %s\n",
+         optimized_waits ? "optimized" : "standard");
+   apply_serial_mode();
+   if (gb_np_serial.waitingForBoot()) {
+      struct retro_message message = { "GB Link: waiting for other player (20 seconds)", 180 };
+      environ_cb(RETRO_ENVIRONMENT_SET_MESSAGE, &message);
+   }
+   gambatte_log(RETRO_LOG_INFO, "GB link over netplay started (%s)\n",
+         client_id == 0 ? "host" : "client");
+}
+
+static void RETRO_CALLCONV hb_np_receive(const void* buf, size_t len, uint16_t client_id)
+{
+   gb_np_serial.receive(buf, len, client_id);
+}
+
+static void RETRO_CALLCONV hb_np_stop(void)
+{
+   gb_np_serial.stop();
+   apply_serial_mode();
+   gambatte_log(RETRO_LOG_INFO, "GB link over netplay stopped\n");
+}
+
+static bool RETRO_CALLCONV hb_np_connected(uint16_t client_id)
+{
+   bool ok = gb_np_serial.connected(client_id);
+   gambatte_log(RETRO_LOG_INFO, "GB link over netplay: player %u %s\n",
+         (unsigned)client_id, ok ? "connected" : "refused (cable already in use)");
+   return ok;
+}
+
+static void RETRO_CALLCONV hb_np_disconnected(uint16_t client_id)
+{
+   gb_np_serial.disconnected(client_id);
+   gambatte_log(RETRO_LOG_INFO, "GB link over netplay: player %u left\n", (unsigned)client_id);
+}
+
+static const struct retro_netpacket_callback hb_np_iface = {
+   hb_np_start,
+   hb_np_receive,
+   hb_np_stop,
+   NULL,
+   hb_np_connected,
+   hb_np_disconnected,
+   HB_NP_PROTOCOL,
+};
 #endif
 
 void retro_get_system_info(struct retro_system_info *info)
@@ -1819,6 +1981,11 @@ void retro_init(void)
 #endif
 
    check_system_specs();
+
+#ifdef HAVE_NETWORK
+   /* Hanbang: let a netplay room carry the link cable (optional for the frontend) */
+   environ_cb(RETRO_ENVIRONMENT_SET_NETPACKET_INTERFACE, (void*)&hb_np_iface);
+#endif
    
    //gb/gbc bootloader support
    gb.setBootloaderGetter(get_bootloader_from_file);
@@ -1963,12 +2130,18 @@ void retro_set_input_state(retro_input_state_t cb) { input_state_cb = cb; }
 
 void retro_set_controller_port_device(unsigned, unsigned) {}
 
-void retro_reset()
+static void reset_keep_saves(bool local)
 {
    /* gb.reset() now preserves battery-backed SRAM and RTC
     * automatically (matching real Game Boy behavior), so the
     * old new[]/memcpy/delete[] dance is no longer needed. */
    gb.reset();
+#ifdef HAVE_NETWORK
+   if (local)
+      gb_np_serial.localReset();
+   else
+      gb_np_serial.coldRestarted();
+#endif
 #ifdef DUAL_MODE
    gb2.reset();
 #endif
@@ -2009,6 +2182,12 @@ static size_t serialize_size = 0;
 static INLINE void invalidate_serialize_size(void)
 {
    serialize_size = 0;
+}
+
+void retro_reset()
+{
+   reset_keep_saves(true);
+   invalidate_serialize_size();
 }
 
 #if defined(HAVE_NETWORK) && !defined(DUAL_MODE)
@@ -2283,6 +2462,9 @@ bool retro_unserialize(const void *data, size_t size)
    }
 #endif
 
+#ifdef HAVE_NETWORK
+   gb_np_serial.stateLoaded();
+#endif
    return true;
 }
 
@@ -2824,46 +3006,15 @@ static void check_variables(bool startup)
       gb_NetworkClientAddr += octet;
    }
 
-   switch(gb_serialMode)
-   {
-      case SERIAL_SERVER:
-         gb_link_serial.stop();
-         gb_net_serial.start(true, gb_NetworkPort, gb_NetworkClientAddr);
-         gb.setSerialIO(&gb_net_serial);
-         break;
-      case SERIAL_CLIENT:
-         gb_link_serial.stop();
-         gb_net_serial.start(false, gb_NetworkPort, gb_NetworkClientAddr);
-         gb.setSerialIO(&gb_net_serial);
-         break;
-      case SERIAL_LINK_CABLE:
-         /* Joining the bus is what tells it this machine's serial hardware is
-          * live. What the machine is cabled TO is the frontend's business and
-          * can change at any frame edge, which is why this is safe to do at
-          * load and never has to be repeated. */
-         gb_net_serial.stop();
-         if (gb_link_serial.start())
-            gb.setSerialIO(&gb_link_serial);
-         else
-            gb.setSerialIO(NULL);
-         break;
-      default:
-         gb_link_serial.stop();
-         gb_net_serial.stop();
-         gb.setSerialIO(NULL);
-         break;
+   var.key = "gambatte_netlink_timing";
+   var.value = NULL;
+   bool bounded = gb_np_audited_beatmania;
+   if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value) {
+      if (strcmp(var.value, "v3j") == 0) bounded = false;
+      else if (strcmp(var.value, "bounded") == 0) bounded = true;
    }
-
-   /* The infrared port is attached with the cable's, so a machine set to
-    * Not Connected attaches nothing. */
-   if (gb_serialMode == SERIAL_LINK_CABLE && gb_has_infrared
-         && gb_link_infrared.start())
-      gb.setInfraredIO(&gb_link_infrared);
-   else
-   {
-      gb_link_infrared.stop();
-      gb.setInfraredIO(NULL);
-   }
+   gb_np_serial.setTiming(bounded);
+   apply_serial_mode();
 
    /* Show/hide core options */
    update_option_visibility();
@@ -3195,6 +3346,16 @@ bool retro_load_game(const struct retro_game_info *info)
 
    gambatte_log(RETRO_LOG_INFO, "Got internal game name: %s.\n", internal_game_name);
 
+#ifdef HAVE_NETWORK
+   gb_np_serial.loaded();
+   gb_np_audited_beatmania = false;
+   if (info->data && (info->size == 1048576 || info->size == 2097152)) {
+      uint32_t crc = hb_np_crc32(info->data, info->size);
+      gb_np_audited_beatmania =
+         (info->size == 1048576 && (crc == 0x0D9CB195u || crc == 0x59BEB372u)) ||
+         (info->size == 2097152 && crc == 0xB92A6D16u);
+   }
+#endif
    check_variables(true);
    audio_resampler_init(true);
 
@@ -3385,6 +3546,40 @@ void retro_run()
 
    input_poll_cb();
    update_input_state();
+
+#ifdef HAVE_NETWORK
+   gb_np_serial.noteInput(libretro_input_state);
+   if (gb_np_serial.takeAutoCold())
+      reset_keep_saves(false);          /* v4bu: restart into the cold link barrier */
+   if (!gb_np_serial.beforeRun()) {
+      /* v4bu: a black screen and a countdown instead of an undefined (red) first frame */
+      static gambatte::video_pixel_t *black = NULL;
+      if (!black)
+         black = (gambatte::video_pixel_t*)calloc(1, VIDEO_BUFF_SIZE);
+      unsigned left = (unsigned)((gb_np_serial.bootLeftMs() + 999) / 1000);
+      if (left != hb_np_wait_shown) {
+         char text[128];
+         snprintf(text, sizeof(text), "GB \xED\x86\xB5\xEC\x8B\xA0: \xEC\x83\x81\xEB\x8C\x80 \xEA\xB8\xB0\xEB\x8B\xA4\xEB\xA6\xAC\xEB\x8A\x94 \xEC\xA4\x91 \xC2\xB7 %u\xEC\xB4\x88", left);
+         hb_np_msg(text, 75);
+         hb_np_wait_shown = left;
+      }
+      video_cb(black, VIDEO_WIDTH, VIDEO_HEIGHT, VIDEO_PITCH * sizeof(gambatte::video_pixel_t));
+      /* A wait is not an emulated frame: do not change samples/frames_count. */
+      return;
+   }
+   hb_np_wait_shown = 0;
+   switch (gb_np_serial.takeEvent())
+   {
+      case HB_NP_EV_LINKED:
+         hb_np_msg(HB_NP_MSG_LINKED, 150);
+         break;
+      case HB_NP_EV_SOLO:
+         hb_np_msg(HB_NP_MSG_SOLO, 360);
+         break;
+      default:
+         break;
+   }
+#endif
 
 #if defined(HAVE_NETWORK) && !defined(DUAL_MODE)
    if (link_ports.attached())

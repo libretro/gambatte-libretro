@@ -101,9 +101,10 @@ void GB::Priv::full_init(bool const clearSram) {
 }
 
 void GB::reset() {
-   /* Battery-backed SRAM and RTC must persist across a soft reset
-    * (matching real-hardware behavior; the cart battery keeps
-    * volatile SRAM alive while the console is power-cycled). */
+   /* Restore the cartridge before reloading the boot ROM. */
+   p_->cpu.mem_.bootloader.call_FF50();
+
+   /* Preserve battery-backed SRAM and RTC across reset. */
    p_->full_init(false);
 }
 

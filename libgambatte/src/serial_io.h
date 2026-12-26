@@ -74,6 +74,19 @@ class SerialIO
 			(void)cc; (void)doubleSpeed; (void)in;
 			return false;
 		}
+		/* Hanbang: Game Boy time (cycles, never reset) just before check()/send() */
+		virtual void service(unsigned long cycles, unsigned char out, unsigned char sc) { (void)cycles; (void)out; (void)sc; }
+		virtual void setClock(unsigned long cycles) { (void)cycles; }
+		/* Hanbang v4bw: Game Boy time this side armed SC for an external-clock byte, told before check() */
+		virtual void setArmed(unsigned long cycles) { (void)cycles; }
+		/* Hanbang v4bw: cycles the byte check() just took was already due (0 = on time):
+		 * its transfer is started that much earlier */
+		virtual unsigned long lateCycles() { return 0; }
+		/* Hanbang v5ir: Game Boy Color infrared port (FF56). abs = ccBase_ + cc, ds = double speed.
+		 * irRead returns true when the other Game Boy's LED is seen (bit 1 then reads 0). */
+		virtual void irWrite(unsigned long abs, bool ds, unsigned char val) { (void)abs; (void)ds; (void)val; }
+		virtual bool irRead(unsigned long abs, bool ds) { (void)abs; (void)ds; return false; }
+		virtual void irTick(unsigned long abs, bool ds) { (void)abs; (void)ds; }
 };
 
 }
