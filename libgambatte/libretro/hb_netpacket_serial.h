@@ -50,7 +50,12 @@
  *    byte this side does not wait for another, and its gap is not used to guess
  *    (the wait ran out every frame and slowed the hosting Game Boy to a third).
  * Outside a netplay session nothing changes (the GB Link options still work). */
-
+/* Netpacket link transport adapted from Squirbie's
+ * Handheld Link Cores (Hanbang pack):
+ * https://github.com/Squirbie/handheld-link-cores
+ *
+ * Integrated into current Gambatte by Guiver.
+ */
 #include <stddef.h>
 #include <stdint.h>
 #include "hb_netpacket_wait.h"
