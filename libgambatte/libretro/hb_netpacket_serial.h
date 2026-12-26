@@ -55,6 +55,10 @@
 #include <stdint.h>
 #include <time.h>
 
+#if defined(__linux__)
+#include <sys/prctl.h>
+#endif
+
 #ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -814,7 +818,23 @@ private:
       struct timespec ts;
       ts.tv_sec  = 0;
       ts.tv_nsec = us * 1000L;
+#if defined(__linux__) && defined(PR_GET_TIMERSLACK) && defined(PR_SET_TIMERSLACK)
+      /* Minimize timer coalescing during short network waits.
+       * Keep the original thread setting outside this sleep. */
+      const int old_slack = prctl(
+         PR_GET_TIMERSLACK, 0UL, 0UL, 0UL, 0UL);
+
+      const bool changed = old_slack > 1 &&
+         prctl(PR_SET_TIMERSLACK, 1UL, 0UL, 0UL, 0UL) == 0;
+#endif
+
       nanosleep(&ts, NULL);
+
+#if defined(__linux__) && defined(PR_GET_TIMERSLACK) && defined(PR_SET_TIMERSLACK)
+      if (changed)
+         (void)prctl(PR_SET_TIMERSLACK,
+            static_cast<unsigned long>(old_slack), 0UL, 0UL, 0UL);
+#endif
    }
 
    retro_netpacket_send_t send_fn_;
