@@ -54,6 +54,19 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <time.h>
+
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#ifndef CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
+#define CREATE_WAITABLE_TIMER_HIGH_RESOLUTION 0x00000002
+#endif
+#endif
 #include <stdio.h>
 #include <unistd.h>
 #include <stdlib.h>
@@ -752,6 +765,52 @@ private:
    }
    static void sleep_us(long us)
    {
+#ifdef _WIN32
+      /* Avoid coarse Windows sleep intervals during serial polling.
+       * Resolve the API dynamically for older Windows compatibility. */
+      struct HighResolutionTimer
+      {
+         HANDLE handle;
+
+         HighResolutionTimer() : handle(NULL)
+         {
+            typedef HANDLE (WINAPI *CreateTimerFn)(
+               LPSECURITY_ATTRIBUTES, LPCWSTR, DWORD, DWORD);
+
+            HMODULE kernel = GetModuleHandleW(L"kernel32.dll");
+
+            CreateTimerFn create = kernel
+               ? reinterpret_cast<CreateTimerFn>(
+                    GetProcAddress(kernel, "CreateWaitableTimerExW"))
+               : NULL;
+
+            if (create)
+               handle = create(NULL, NULL,
+                  CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
+                  TIMER_MODIFY_STATE | SYNCHRONIZE);
+         }
+
+         ~HighResolutionTimer()
+         {
+            if (handle)
+               CloseHandle(handle);
+         }
+      };
+
+      static HighResolutionTimer timer;
+
+      if (timer.handle && us > 0)
+      {
+         LARGE_INTEGER due;
+         due.QuadPart = -static_cast<LONGLONG>(us) * 10;
+
+         if (SetWaitableTimer(timer.handle, &due, 0,
+               NULL, NULL, FALSE)
+               && WaitForSingleObject(timer.handle, INFINITE)
+                  == WAIT_OBJECT_0)
+            return;
+      }
+#endif
       struct timespec ts;
       ts.tv_sec  = 0;
       ts.tv_nsec = us * 1000L;
