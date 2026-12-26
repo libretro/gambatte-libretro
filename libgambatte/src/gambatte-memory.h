@@ -193,6 +193,8 @@ private:
 	bool serialize_is_fastcgb_;
 	SerialIO *serial_io_;
 	InfraredIO *infrared_io_;
+	unsigned long ccBase_;   /* Hanbang: cycles taken off cc by resetCounters, so ccBase_ + cc keeps counting */
+	unsigned long serialArmed_; /* Hanbang v4bw: ccBase_ + cc when SC last went from idle to an external-clock wait */
 #endif
 	InputGetter *getInput_;
 	unsigned long divLastUpdate_;

@@ -38,6 +38,8 @@ Memory::Memory(Interrupter const &interrupter) :
 #ifdef HAVE_NETWORK
 , serial_io_(0)
 , infrared_io_(0)
+, ccBase_(0)
+, serialArmed_(0)
 #endif
 , divLastUpdate_(0)
 , lastOamDmaUpdate_(disabled_time)
@@ -121,6 +123,9 @@ void Memory::loadState(SaveState const &state) {
 #ifdef HAVE_NETWORK
 	serialize_value_ = state.mem.serialize_value;
 	serialize_is_fastcgb_ = state.mem.serialize_is_fastcgb;
+#endif
+#ifdef HAVE_NETWORK
+	serialArmed_ = 0;   /* Hanbang v4bw: not saved; an armed port counts as armed long ago */
 #endif
 	serialCnt_ = intreq_.eventTime(intevent_serial) != disabled_time
 	           ? serialCntFrom(intreq_.eventTime(intevent_serial) - state.cpu.cycleCounter,
@@ -217,13 +222,27 @@ void Memory::checkSerial(unsigned long const cc) {
 	// would hold up the one waiting for it.
 	serial_io_->tick(cc, isDoubleSpeed(), ioamhram_[0x101], ioamhram_[0x102]);
 
+	serial_io_->service(ccBase_ + cc, ioamhram_[0x101], ioamhram_[0x102]);
+	if (infrared_io_ == 0 && isCgb())
+		serial_io_->irTick(ccBase_ + cc, isDoubleSpeed());
+
 	// Periodically checks if serial data is received
 	if (((ioamhram_[0x102] & 0x80) == 0x80) &&
 		 (intreq_.eventTime(intevent_serial) == disabled_time)) {
 		unsigned char data;
 		bool fastCgb;
+		serial_io_->setClock(ccBase_ + cc);
+		serial_io_->setArmed(serialArmed_);
 		if (serial_io_->check(ioamhram_[0x101], data, fastCgb)) {
-			startSerialTransfer(cc, data, fastCgb);
+			/* Hanbang v4bw: an armed port is only checked at core events (up to a
+			 * 4128-cycle run apart in a busy loop), so start the transfer when the
+			 * byte was due, as the other Game Boy's clock would have, not now. */
+			unsigned long late = serial_io_->lateCycles();
+			if (late > cc)
+				late = cc;
+			startSerialTransfer(cc - late, data, fastCgb);
+			if (intreq_.eventTime(intevent_serial) < cc)
+				intreq_.setEventTime<intevent_serial>(cc);   /* already over: completes now */
 		}
 	}
 }
@@ -526,6 +545,9 @@ unsigned long Memory::resetCounters(unsigned long cc) {
 	decEventCycles(intevent_unhalt, dec);
 
 	unsigned long const oldCC = cc;
+#ifdef HAVE_NETWORK
+	ccBase_ += dec;
+#endif
 	cc -= dec;
 	intreq_.resetCc(oldCC, cc);
 	tima_.resetCc(oldCC, cc, TimaInterruptRequester(intreq_));
@@ -678,13 +700,14 @@ unsigned Memory::nontrivial_ff_read(unsigned const p, unsigned long const cc) {
 		return lcd_.getLyReg(cc);
 #ifdef HAVE_NETWORK
 	case 0x56:
-		// Bit 1 is the photodiode, and reads 0 while it is lit -- but only with
-		// the receiver switched on, which takes both of bits 6 and 7. Everything
-		// else is the register as written.
-		if (infrared_io_ != 0 && isCgb() && (ioamhram_[0x156] & 0xC0) == 0xC0
-				&& infrared_io_->lit(cc, isDoubleSpeed()))
-			return ioamhram_[0x156] & ~2u;
-
+		if (isCgb() && (ioamhram_[0x156] & 0xC0) == 0xC0) {
+			bool const lit = infrared_io_ != 0
+				? infrared_io_->lit(cc, isDoubleSpeed())
+				: (serial_io_ != 0 &&
+				   serial_io_->irRead(ccBase_ + cc, isDoubleSpeed()));
+			if (lit)
+				return ioamhram_[0x156] & ~2u;
+		}
 		break;
 #endif
 	case 0x69:
@@ -787,13 +810,18 @@ void Memory::nontrivial_ff_write(unsigned const p, unsigned data, unsigned long 
 		serialCnt_ = 8;
 
 #ifdef HAVE_NETWORK
+		if ((data & 0x81) == 0x80 && !(ioamhram_[0x102] & 0x80))
+			serialArmed_ = ccBase_ + cc;   /* Hanbang v4bw: external-clock wait starts now */
 		if ((data & 0x81) == 0x81)
       {
 			bool const fast = (data & isCgb() * 2) != 0;
 			unsigned char receivedByte = 0xFF;
-			if (serial_io_ != 0)
-				receivedByte = serial_io_->drive(cc, serialEnd(cc, fast),
-						isDoubleSpeed(), ioamhram_[0x101], fast);
+			if (serial_io_ != 0) {
+				serial_io_->setClock(ccBase_ + cc);
+				receivedByte = serial_io_->drive(
+					cc, serialEnd(cc, fast), isDoubleSpeed(),
+					ioamhram_[0x101], fast);
+			}
 			startSerialTransfer(cc, receivedByte, fast);
       }
 #else
@@ -1177,6 +1205,8 @@ void Memory::nontrivial_ff_write(unsigned const p, unsigned data, unsigned long 
 #ifdef HAVE_NETWORK
 			if (infrared_io_ != 0)
 				infrared_io_->write(cc, isDoubleSpeed(), data);
+			else if (serial_io_ != 0)
+				serial_io_->irWrite(ccBase_ + cc, isDoubleSpeed(), data);
 #endif
 		}
 
