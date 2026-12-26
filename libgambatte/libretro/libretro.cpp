@@ -1816,8 +1816,31 @@ static void hb_ir_refresh_input(void)   /* v5ir: pad read again during a long IR
 static void RETRO_CALLCONV hb_np_start(uint16_t client_id,
       retro_netpacket_send_t send_fn, retro_netpacket_poll_receive_t poll_receive_fn)
 {
+   // The setting only controls local host-side waits, so peers need not
+   // agree. Read it at netplay start, not at ROM load or on each byte.
+   struct retro_variable latency = { "gambatte_netlink_latency", NULL };
+   bool optimized_waits = !(environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &latency)
+      && latency.value && !strcmp(latency.value, "standard"));
+
+   // Opt-in diagnostics on devices where environment variables are awkward
+   // (notably Android). Use the frontend's configured system directory, not
+   // the process CWD or an assumed RetroArch installation path.
+   const char *system_dir = NULL;
+   std::string trace_dir;
+   if (environ_cb(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &system_dir)
+         && system_dir && *system_dir) {
+      trace_dir = system_dir;
+      if (trace_dir[trace_dir.size()-1] != '/' && trace_dir[trace_dir.size()-1] != '\\')
+         trace_dir += '/';
+      trace_dir += "gambatte-netplay-traces";
+      if (!path_is_directory(trace_dir.c_str())) trace_dir.clear();
+   }
+
    gb_np_serial.setIrRefresh(hb_ir_refresh_input);
-   gb_np_serial.start(client_id, send_fn, poll_receive_fn);
+   gb_np_serial.start(client_id, send_fn, poll_receive_fn, optimized_waits,
+                     trace_dir.empty() ? NULL : trace_dir.c_str());
+   gambatte_log(RETRO_LOG_INFO, "GB netplay latency: %s\n",
+         optimized_waits ? "optimized" : "standard");
    apply_serial_mode();
    if (gb_np_serial.waitingForBoot()) {
       struct retro_message message = { "GB Link: waiting for other player (20 seconds)", 180 };

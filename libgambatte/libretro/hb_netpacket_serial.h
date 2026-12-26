@@ -53,28 +53,12 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include <time.h>
-
-#if defined(__linux__)
-#include <sys/prctl.h>
-#endif
-
-#ifdef _WIN32
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
-#ifndef CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
-#define CREATE_WAITABLE_TIMER_HIGH_RESOLUTION 0x00000002
-#endif
-#endif
+#include "hb_netpacket_wait.h"
 #include <stdio.h>
 #include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string>
 #include <libretro.h>
 #include <gambatte.h>
 #include "gambatte_log.h"
@@ -172,7 +156,7 @@ class NetpacketSerial : public gambatte::SerialIO
 public:
    NetpacketSerial() : send_fn_(NULL), poll_fn_(NULL), peer_(-1), is_host_(false),
       seq_(0), head_(0), tail_(0), last_poll_ms_(0), clock_(0), last_xfer_clock_(0),
-      expect_(0), held_seq_(0x10000), hist_n_(0), after_send_(false), trace_(NULL), peer_clock_(0), sent_clock_(0), peer_seen_(false), sent_progress_(false), epoch_(0), epoch_set_(false), timing_(false), fresh_(true), boot_pending_(false), link_ready_(false), peer_boot_(false), generation_(0), peer_generation_(0), used_peer_generation_(0), peer_ack_(0), boot_reset_(false), peer_boot_reset_(false), boot_deadline_(0), boot_tx_ms_(0), runs_(0), auto_cold_(false), state_loaded_(false), event_(0), progressed_(false), ever_linked_(false), armed_clock_(0), late_(0), unarmed_from_(0), unarmed_seq_(0x10000), turn_seen_(false), frames_(0), first_frame_(0), frame_clock_(0), new_frame_(false) { irReset(); ir_lag_=HB_IR_LAG_DEF; ir_hold_=HB_IR_HOLD_DEF; ir_rdall_=false; ir_refresh_=NULL; ir_refresh_ms_=0; }
+      expect_(0), held_seq_(0x10000), hist_n_(0), after_send_(false), trace_(NULL), optimized_waits_(true), wait_backend_(NULL), trace_session_(0), peer_clock_(0), sent_clock_(0), peer_seen_(false), sent_progress_(false), epoch_(0), epoch_set_(false), timing_(false), fresh_(true), boot_pending_(false), link_ready_(false), peer_boot_(false), generation_(0), peer_generation_(0), used_peer_generation_(0), peer_ack_(0), boot_reset_(false), peer_boot_reset_(false), boot_deadline_(0), boot_tx_ms_(0), runs_(0), auto_cold_(false), state_loaded_(false), event_(0), progressed_(false), ever_linked_(false), armed_clock_(0), late_(0), unarmed_from_(0), unarmed_seq_(0x10000), turn_seen_(false), frames_(0), first_frame_(0), frame_clock_(0), new_frame_(false) { irReset(); ir_lag_=HB_IR_LAG_DEF; ir_hold_=HB_IR_HOLD_DEF; ir_rdall_=false; ir_refresh_=NULL; ir_refresh_ms_=0; }
 
    /* v4bv: automatic cold start is confined to the untouched startup window.
     * Input delivered to a running game, a loaded state, or an established
@@ -260,21 +244,47 @@ public:
    void setTiming(bool enabled) { if (!started()) timing_ = enabled; }
 
    /* netplay session callbacks */
-   void start(uint16_t client_id, retro_netpacket_send_t send_fn, retro_netpacket_poll_receive_t poll_fn)
+   void start(uint16_t client_id, retro_netpacket_send_t send_fn, retro_netpacket_poll_receive_t poll_fn,
+              bool optimized_waits = true, const char *system_trace_dir = NULL)
    {
+      // Latch the local wait policy per room. It is not a wire parameter.
+      optimized_waits_ = optimized_waits;
+      wait_backend_ = NULL;
       send_fn_ = send_fn;
       poll_fn_ = poll_fn;
       is_host_ = client_id == 0;
       peer_    = is_host_ ? -1 : 0;     /* a client only talks to the host (id 0) */
       clear();
-      /* Optional diagnostics, explicitly selected directory; no file writes by default. */
+      /* Optional diagnostics: opt in through an explicit environment path,
+       * an existing frontend system subdirectory, or the legacy /tmp path.
+       * Never create directories. Files retain the existing timestamp/event
+       * columns, but every room now has a distinct file and mode metadata. */
+      if (trace_) { fclose(trace_); trace_ = NULL; }
       const char *trace_dir = getenv("HB_NP_TRACE_DIR");
-      if (!trace_dir && access("/tmp/hb_np_trace", W_OK) == 0) trace_dir = "/tmp/hb_np_trace"; /* device RAM, only if made by hand */
-      if (!trace_ && trace_dir) {
-         char path[1024]; snprintf(path, sizeof(path), "%s/np_%d.tsv", trace_dir, getpid());
-         trace_ = fopen(path, "a");
-         if (trace_)
+      if (!trace_dir || !*trace_dir) trace_dir = system_trace_dir;
+      if ((!trace_dir || !*trace_dir) && access("/tmp/hb_np_trace", W_OK) == 0)
+         trace_dir = "/tmp/hb_np_trace";
+      if (trace_dir && *trace_dir) {
+         const time_t now = time(NULL);
+         char stamp[32] = "unknown-time";
+         struct tm *utc = gmtime(&now);
+         if (utc && !strftime(stamp, sizeof(stamp), "%Y%m%d_%H%M%SZ", utc))
+            strcpy(stamp, "unknown-time");
+         char name[128];
+         snprintf(name, sizeof(name), "np_%s_%lu_%u_%s_%s.tsv", stamp,
+                  (unsigned long)getpid(), ++trace_session_,
+                  is_host_ ? "host" : "client", optimized_waits_ ? "optimized" : "standard");
+         std::string path(trace_dir);
+         if (path[path.size()-1] != '/' && path[path.size()-1] != '\\') path += '/';
+         path += name;
+         trace_ = fopen(path.c_str(), "a");
+         if (trace_) {
             setvbuf(trace_, NULL, _IOLBF, 0);
+            fprintf(trace_, "META latency=%s role=%s\n",
+                    optimized_waits_ ? "optimized" : "standard", is_host_ ? "host" : "client");
+            gambatte_log(RETRO_LOG_INFO, "GB netplay trace: %s\n", path.c_str());
+         } else
+            gambatte_log(RETRO_LOG_WARN, "GB netplay: could not open trace file %s\n", path.c_str());
       }
       irReset();
       { const char *lag=getenv("HB_IR_LAG"); ir_lag_ = lag && atol(lag) > 0 ? (unsigned long)atol(lag) : HB_IR_LAG_DEF; }
@@ -761,80 +771,16 @@ private:
          for (unsigned i=0;i<4;++i) { p[17+i]=(unsigned char)(generation_>>(8*i)); p[21+i]=(unsigned char)(peer_generation_>>(8*i)); }
       send_fn_(RETRO_NETPACKET_RELIABLE | RETRO_NETPACKET_FLUSH_HINT, p, timeline() ? sizeof(p) : 17, (uint16_t)peer_);
    }
-   static unsigned long now_ms()
+   static unsigned long now_ms() { return hb_netpacket_wait::now_ms(); }
+   void sleep_us(long us)
    {
-      struct timespec ts;
-      clock_gettime(CLOCK_MONOTONIC, &ts);
-      return (unsigned long)ts.tv_sec * 1000UL + (unsigned long)(ts.tv_nsec / 1000000L);
-   }
-   static void sleep_us(long us)
-   {
-#ifdef _WIN32
-      /* Avoid coarse Windows sleep intervals during serial polling.
-       * Resolve the API dynamically for older Windows compatibility. */
-      struct HighResolutionTimer
-      {
-         HANDLE handle;
-
-         HighResolutionTimer() : handle(NULL)
-         {
-            typedef HANDLE (WINAPI *CreateTimerFn)(
-               LPSECURITY_ATTRIBUTES, LPCWSTR, DWORD, DWORD);
-
-            HMODULE kernel = GetModuleHandleW(L"kernel32.dll");
-
-            CreateTimerFn create = kernel
-               ? reinterpret_cast<CreateTimerFn>(
-                    GetProcAddress(kernel, "CreateWaitableTimerExW"))
-               : NULL;
-
-            if (create)
-               handle = create(NULL, NULL,
-                  CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
-                  TIMER_MODIFY_STATE | SYNCHRONIZE);
-         }
-
-         ~HighResolutionTimer()
-         {
-            if (handle)
-               CloseHandle(handle);
-         }
-      };
-
-      static HighResolutionTimer timer;
-
-      if (timer.handle && us > 0)
-      {
-         LARGE_INTEGER due;
-         due.QuadPart = -static_cast<LONGLONG>(us) * 10;
-
-         if (SetWaitableTimer(timer.handle, &due, 0,
-               NULL, NULL, FALSE)
-               && WaitForSingleObject(timer.handle, INFINITE)
-                  == WAIT_OBJECT_0)
-            return;
+      const char *backend = hb_netpacket_wait::sleep_us(us, optimized_waits_);
+      // Record the actual backend only on the first wait or a change; avoid
+      // adding a file write to every poll in the measurement itself.
+      if (trace_ && (!wait_backend_ || strcmp(wait_backend_, backend))) {
+         fprintf(trace_, "META wait_backend=%s\n", backend);
+         wait_backend_ = backend;
       }
-#endif
-      struct timespec ts;
-      ts.tv_sec  = 0;
-      ts.tv_nsec = us * 1000L;
-#if defined(__linux__) && defined(PR_GET_TIMERSLACK) && defined(PR_SET_TIMERSLACK)
-      /* Minimize timer coalescing during short network waits.
-       * Keep the original thread setting outside this sleep. */
-      const int old_slack = prctl(
-         PR_GET_TIMERSLACK, 0UL, 0UL, 0UL, 0UL);
-
-      const bool changed = old_slack > 1 &&
-         prctl(PR_SET_TIMERSLACK, 1UL, 0UL, 0UL, 0UL) == 0;
-#endif
-
-      nanosleep(&ts, NULL);
-
-#if defined(__linux__) && defined(PR_GET_TIMERSLACK) && defined(PR_SET_TIMERSLACK)
-      if (changed)
-         (void)prctl(PR_SET_TIMERSLACK,
-            static_cast<unsigned long>(old_slack), 0UL, 0UL, 0UL);
-#endif
    }
 
    retro_netpacket_send_t send_fn_;
@@ -853,6 +799,9 @@ private:
    unsigned hist_n_;
    bool after_send_;               /* the last byte either way was one this Game Boy sent */
    FILE* trace_;
+   bool optimized_waits_;
+   const char *wait_backend_;
+   unsigned trace_session_;
    uint64_t peer_clock_;
    uint64_t sent_clock_;
    bool peer_seen_;

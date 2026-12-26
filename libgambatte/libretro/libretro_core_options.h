@@ -836,6 +836,20 @@ struct retro_core_option_v2_definition option_defs_us[] = {
    },
 #ifdef HAVE_NETWORK
    {
+      "gambatte_netlink_latency",
+      "Netplay Latency",
+      NULL,
+      "Optimized reduces local polling delays during Link Cable and infrared netplay on supported Windows, Linux and Android systems. This may improve multiplayer smoothness, but may increase resource and battery usage. Standard retains the normal sleep mechanism. Applies to the next netplay session; does not change the network protocol.",
+      NULL,
+      "gb_link",
+      {
+         { "standard", "Standard" },
+         { "optimized", "Optimized" },
+         { NULL, NULL },
+      },
+      "optimized"
+   },
+   {
       "gambatte_netlink_timing",
       "Netplay Link Timing (Restart)",
       "Netplay Timing (Restart)",
