@@ -3726,6 +3726,9 @@ void retro_unload_game()
    gb_link_infrared.stop();
    gb.setInfraredIO(NULL);
 #endif
+   /* Release per-game audio resources before the next load. */
+   audio_resampler_deinit();
+
    /* Clear per-game state so a subsequent retro_load_game with
     * a different ROM doesn't see leftovers (palette autodetect
     * keying off internal_game_name, frame-pacing ratio, cached
