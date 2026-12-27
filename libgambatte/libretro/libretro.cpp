@@ -13,6 +13,8 @@
 #include "link_serial.h"
 #include "link_infrared.h"
 #include "hb_netpacket_serial.h"
+#include "dmg07_netpacket.h"
+#include "dmg07_games.h"
 #endif
 
 #if defined(__DJGPP__) && defined(__STRICT_ANSI__)
@@ -1727,6 +1729,151 @@ static std::string gb_NetworkClientAddr;
 
 /* Hanbang: GB link cable over a netplay room (hb_netpacket_serial.h) */
 static NetpacketSerial gb_np_serial;
+static gambatte::Dmg07Netpacket gb_dmg07;
+/* Latched when content is loaded, so the protocol advertised to the
+ * frontend and the device actually used by the session always agree. */
+static bool gb_np_dmg07 = false;
+static bool gb_dmg07_needs_cold_boot = false;
+static bool gb_dmg07_cold_boot_pending = false;
+/* Opt-in host-only diagnostic trace of the real games' discovery/SYNC
+ * exchanges. The file is buffered to avoid console I/O at every byte. */
+static FILE *gb_dmg07_trace = NULL;
+static unsigned gb_dmg07_trace_session = 0;
+
+/* The two automatic trace files share a prefix per local room. Include the
+ * process ID (several RetroArch instances may share one system directory)
+ * and a counter (rooms can restart within the same second). The client ID
+ * is the frontend's ID, not the physical port assigned later by the hub. */
+static std::string dmg07_trace_prefix(const std::string &dir, uint16_t client_id,
+                                     bool optimized_waits)
+{
+   if (dir.empty()) return std::string();
+   const time_t now = time(NULL);
+   char stamp[32] = "unknown-time";
+   struct tm *utc = gmtime(&now);
+   if (utc && !strftime(stamp, sizeof(stamp), "%Y%m%d_%H%M%SZ", utc))
+      strcpy(stamp, "unknown-time");
+   char name[128];
+   snprintf(name, sizeof(name), "dmg07_%s_%lu_%u_%s%u_%s", stamp,
+         (unsigned long)getpid(), ++gb_dmg07_trace_session,
+         client_id == 0 ? "host" : "client", (unsigned)client_id,
+         optimized_waits ? "optimized" : "standard");
+   std::string path(dir);
+   if (path[path.size()-1] != '/' && path[path.size()-1] != '\\') path += '/';
+   return path + name;
+}
+
+/* Explicit developer overrides retain their original semantics. Otherwise
+ * use the same opt-in directory as classic netplay, without creating it. */
+static std::string dmg07_trace_path(const char *variable,
+                                   const std::string &prefix, const char *suffix)
+{
+   const char *path = getenv(variable);
+   if (path && *path) return path;
+   return prefix.empty() ? std::string() : prefix + suffix;
+}
+
+static void dmg07_trace_round(gambatte::Dmg07Transport::DiscoveryRound const &r)
+{
+   if (!gb_dmg07_trace) return;
+   fprintf(gb_dmg07_trace,
+         "%lu\t%u\t%u\t%u\t%lu\t%X\t%X\t%X\t%X\t"
+         "%02X\t%02X\t%02X\t%02X\t%02X\t%02X\t%02X\t%02X\t"
+         "%02X\t%02X\t%u\n",
+         (unsigned long)r.sequence, (unsigned)r.phase, (unsigned)r.phaseAfter,
+         r.position, (unsigned long)r.period, (unsigned)r.ports,
+         (unsigned)r.armed, (unsigned)r.readyBefore, (unsigned)r.readyAfter,
+         (unsigned)r.toGb[0], (unsigned)r.toGb[1], (unsigned)r.toGb[2], (unsigned)r.toGb[3],
+         (unsigned)r.fromGb[0], (unsigned)r.fromGb[1], (unsigned)r.fromGb[2], (unsigned)r.fromGb[3],
+         r.rate, r.size,
+         (libretro_input_state & gambatte::InputGetter::START) ? 1u : 0u);
+}
+
+static void dmg07_trace_close()
+{
+   gb_dmg07.setDiscoveryTrace(NULL);
+   if (gb_dmg07_trace)
+   {
+      fclose(gb_dmg07_trace);
+      gb_dmg07_trace = NULL;
+   }
+}
+
+static void dmg07_trace_open(const std::string &prefix)
+{
+   dmg07_trace_close();
+   const std::string path = dmg07_trace_path("DMG07_TRACE_FILE", prefix, "_discovery.tsv");
+   if (path.empty()) return;
+   gb_dmg07_trace = fopen(path.c_str(), "w");
+   if (!gb_dmg07_trace)
+   {
+      gambatte_log(RETRO_LOG_WARN, "DMG-07: could not open discovery trace %s\n", path.c_str());
+      return;
+   }
+   setvbuf(gb_dmg07_trace, NULL, _IOFBF, 65536);
+   fputs("sequence\tphase\tphase_after\tposition\tperiod_cycles\tports\tarmed\tready_before\tready_after\t"
+         "to1\tto2\tto3\tto4\tfrom1\tfrom2\tfrom3\tfrom4\trate\tsize\tstart\n", gb_dmg07_trace);
+   gb_dmg07.setDiscoveryTrace(dmg07_trace_round);
+   gambatte_log(RETRO_LOG_INFO, "DMG-07: discovery trace enabled: %s\n", path.c_str());
+}
+
+/* Separate per-port wire trace. Keep the existing host-only discovery log,
+ * but capture every local SB sample, including the bytes the grouped network
+ * reply does not carry. Sequence and offset identify identical virtual rounds
+ * across independently running processes. */
+static FILE *gb_dmg07_wire_trace = NULL;
+
+static void dmg07_wire_trace_round(gambatte::Dmg07Transport::WireRound const &r)
+{
+   if (!gb_dmg07_wire_trace) return;
+   fprintf(gb_dmg07_wire_trace,
+         "%lu\t%u\t%u\t%u\t%u\t%lu\t%u\t%d\t%u\t%02X\t%02X\t%02X\n",
+         (unsigned long)r.sequence, r.offset, r.count, r.collect,
+         (unsigned)r.kind, (unsigned long)r.period, r.port, r.hostPhase,
+         r.armed ? 1u : 0u, (unsigned)r.toGb, (unsigned)r.fromGb,
+         libretro_input_state);
+}
+
+static void dmg07_wire_trace_close()
+{
+   gb_dmg07.setWireTrace(NULL);
+   if (gb_dmg07_wire_trace)
+   {
+      fclose(gb_dmg07_wire_trace);
+      gb_dmg07_wire_trace = NULL;
+   }
+}
+
+static void dmg07_wire_trace_open(const std::string &prefix)
+{
+   dmg07_wire_trace_close();
+   const std::string path = dmg07_trace_path("DMG07_WIRE_TRACE_FILE", prefix, "_wire.tsv");
+   if (path.empty()) return;
+   gb_dmg07_wire_trace = fopen(path.c_str(), "w");
+   if (!gb_dmg07_wire_trace)
+   {
+      gambatte_log(RETRO_LOG_WARN, "DMG-07: could not open wire trace %s\n", path.c_str());
+      return;
+   }
+   setvbuf(gb_dmg07_wire_trace, NULL, _IOFBF, 65536);
+   fputs("sequence\toffset\tcount\tcollect\tkind\tperiod_cycles\tport\thost_phase\tarmed\tto_gb\tfrom_gb\tbuttons\n",
+         gb_dmg07_wire_trace);
+   gb_dmg07.setWireTrace(dmg07_wire_trace_round);
+   gambatte_log(RETRO_LOG_INFO, "DMG-07: wire trace enabled: %s\n", path.c_str());
+}
+
+static void stop_dmg07_session()
+{
+   dmg07_trace_close();
+   dmg07_wire_trace_close();
+   if (gb_dmg07.started()) gb_dmg07.stop();
+   gb_dmg07_cold_boot_pending = false;
+}
+
+static int gb_dmg07_last_port = -2;
+static int gb_dmg07_last_phase = -1;
+static unsigned gb_dmg07_last_ports = 0;
+static unsigned gb_dmg07_last_hello_attempts = 0;
 static bool gb_np_audited_beatmania = false;
 static uint32_t hb_np_crc32(const void *data, size_t size)
 {
@@ -1743,14 +1890,17 @@ static uint32_t hb_np_crc32(const void *data, size_t size)
 
 static void apply_serial_mode(void)
 {
-   if (gb_np_serial.started())
+   if (gb_np_serial.started() || gb_dmg07.started())
    {
-      /* While a netplay room is open, it owns both link and infrared. */
+      /* While a netplay room is open, it owns the serial port.
+       * The DMG-07 is a serial adapter only (no infrared). */
       gb_link_serial.stop();
       gb_link_infrared.stop();
       gb_net_serial.stop();
       gb.setInfraredIO(NULL);
-      gb.setSerialIO(&gb_np_serial);
+      gb.setSerialIO(gb_dmg07.started()
+            ? static_cast<gambatte::SerialIO *>(&gb_dmg07)
+            : static_cast<gambatte::SerialIO *>(&gb_np_serial));
       return;
    }
 
@@ -1836,11 +1986,34 @@ static void RETRO_CALLCONV hb_np_start(uint16_t client_id,
       if (!path_is_directory(trace_dir.c_str())) trace_dir.clear();
    }
 
+   gambatte_log(RETRO_LOG_INFO, "GB netplay latency: %s\n",
+         optimized_waits ? "optimized" : "standard");
+   if (gb_np_dmg07)
+   {
+      gb_dmg07_last_port = -2;
+      gb_dmg07_last_phase = -1;
+      gb_dmg07_last_ports = 0;
+      gb_dmg07_last_hello_attempts = 0;
+      gb_dmg07.start(client_id, send_fn, poll_receive_fn, optimized_waits);
+      gb_dmg07_cold_boot_pending = gb_dmg07_needs_cold_boot;
+      // Share the standard folder and explicit directory override with the
+      // classic cable. Unlike its historical /tmp fallback, DMG-07 wire
+      // traces are large enough to require a deliberate opt-in.
+      const char *override_dir = getenv("HB_NP_TRACE_DIR");
+      const std::string prefix = dmg07_trace_prefix(
+            override_dir && *override_dir ? std::string(override_dir) : trace_dir,
+            client_id, optimized_waits);
+      if (client_id == 0) dmg07_trace_open(prefix);
+      else dmg07_trace_close();
+      dmg07_wire_trace_open(prefix);
+      apply_serial_mode();
+      gambatte_log(RETRO_LOG_INFO, "DMG-07 over netplay started (%s)\n",
+            client_id == 0 ? "host" : "client");
+      return;
+   }
    gb_np_serial.setIrRefresh(hb_ir_refresh_input);
    gb_np_serial.start(client_id, send_fn, poll_receive_fn, optimized_waits,
                      trace_dir.empty() ? NULL : trace_dir.c_str());
-   gambatte_log(RETRO_LOG_INFO, "GB netplay latency: %s\n",
-         optimized_waits ? "optimized" : "standard");
    apply_serial_mode();
    if (gb_np_serial.waitingForBoot()) {
       struct retro_message message = { "GB Link: waiting for other player (20 seconds)", 180 };
@@ -1852,18 +2025,44 @@ static void RETRO_CALLCONV hb_np_start(uint16_t client_id,
 
 static void RETRO_CALLCONV hb_np_receive(const void* buf, size_t len, uint16_t client_id)
 {
-   gb_np_serial.receive(buf, len, client_id);
+   if (gb_np_dmg07)
+   {
+      bool const ok = gb_dmg07.receive(buf, len, client_id);
+      const uint8_t *p = static_cast<const uint8_t *>(buf);
+      if (p && len >= 4 && p[0] == 'D' && p[1] == '7' && p[2] == 1
+            && p[3] == gambatte::Dmg07Transport::Hello)
+         gambatte_log(RETRO_LOG_INFO,
+               "DMG-07: Hello from player %u %s (host next sequence=%lu, ports=0x%X)\n",
+               (unsigned)client_id, ok ? "accepted" : "ignored",
+               (unsigned long)gb_dmg07.hostNextSequence(), (unsigned)gb_dmg07.hostPorts());
+   }
+   else
+      gb_np_serial.receive(buf, len, client_id);
 }
 
 static void RETRO_CALLCONV hb_np_stop(void)
 {
+   if (gb_np_dmg07)
+   {
+      stop_dmg07_session();
+      if (rom_loaded) apply_serial_mode();
+      gambatte_log(RETRO_LOG_INFO, "DMG-07 over netplay stopped\n");
+      return;
+   }
    gb_np_serial.stop();
-   apply_serial_mode();
+   if (rom_loaded) apply_serial_mode();
    gambatte_log(RETRO_LOG_INFO, "GB link over netplay stopped\n");
 }
 
 static bool RETRO_CALLCONV hb_np_connected(uint16_t client_id)
 {
+   if (gb_np_dmg07)
+   {
+      bool const ok = gb_dmg07.connected(client_id);
+      gambatte_log(RETRO_LOG_INFO, "DMG-07 over netplay: player %u %s\n",
+            (unsigned)client_id, ok ? "reserved a port" : "refused (full or not in discovery)");
+      return ok;
+   }
    bool ok = gb_np_serial.connected(client_id);
    gambatte_log(RETRO_LOG_INFO, "GB link over netplay: player %u %s\n",
          (unsigned)client_id, ok ? "connected" : "refused (cable already in use)");
@@ -1872,6 +2071,18 @@ static bool RETRO_CALLCONV hb_np_connected(uint16_t client_id)
 
 static void RETRO_CALLCONV hb_np_disconnected(uint16_t client_id)
 {
+   if (gb_np_dmg07)
+   {
+      gb_dmg07.disconnected(client_id);
+      if (!gb_dmg07.started())
+      {
+         stop_dmg07_session();
+         if (rom_loaded) apply_serial_mode();
+      }
+      gambatte_log(RETRO_LOG_INFO, "DMG-07 over netplay: player %u left\n",
+            (unsigned)client_id);
+      return;
+   }
    gb_np_serial.disconnected(client_id);
    gambatte_log(RETRO_LOG_INFO, "GB link over netplay: player %u left\n", (unsigned)client_id);
 }
@@ -1885,6 +2096,95 @@ static const struct retro_netpacket_callback hb_np_iface = {
    hb_np_disconnected,
    HB_NP_PROTOCOL,
 };
+static const struct retro_netpacket_callback dmg07_np_iface = {
+   hb_np_start,
+   hb_np_receive,
+   hb_np_stop,
+   NULL,
+   hb_np_connected,
+   hb_np_disconnected,
+   DMG07_NP_PROTOCOL,
+};
+
+/* The netpacket API is registered in retro_load_game, not retro_init:
+ * the selected device is a content option and the frontend compares the
+ * corresponding protocol versions at connection time. Changing the option
+ * while content is open never changes the device under a running CPU. */
+static void register_netpacket_device(const struct retro_game_info *info)
+{
+   struct retro_variable var = { "gambatte_netlink_device", NULL };
+   const char *option = environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var)
+      ? var.value : NULL;
+   // Missing options have the same default as Auto. Explicit selections
+   // always win; do not infer a new device during retro_run or reset.
+   const bool automatic = !option || !strcmp(option, "Auto");
+   gb_np_dmg07 = automatic ? gambatte::isDmg07Game(info->data, info->size)
+      : !strcmp(option, "DMG-07");
+   gb_dmg07_needs_cold_boot = gb_np_dmg07
+      && gambatte::dmg07NeedsColdBoot(info->data, info->size);
+   gb_dmg07_cold_boot_pending = false;
+   gambatte_log(RETRO_LOG_INFO, "GB netplay device: %s (%s)\n",
+         gb_np_dmg07 ? "DMG-07" : "Link Cable", automatic ? "auto" : "configured");
+   const struct retro_netpacket_callback *iface = gb_np_dmg07
+      ? &dmg07_np_iface : &hb_np_iface;
+   if (environ_cb(RETRO_ENVIRONMENT_SET_NETPACKET_INTERFACE, (void*)iface))
+      gambatte_log(RETRO_LOG_INFO, "GB netplay protocol: %s\n", iface->protocol_version);
+   else
+      gambatte_log(RETRO_LOG_INFO, "Frontend does not support GB netpacket multiplayer\n");
+}
+
+static void dmg07_report_status()
+{
+   if (!gb_dmg07.started() || gb_dmg07.failed()) return;
+   int const port = gb_dmg07.portIndex();
+   unsigned const attempts = gb_dmg07.helloAttempts();
+   if (attempts != gb_dmg07_last_hello_attempts)
+   {
+      gb_dmg07_last_hello_attempts = attempts;
+      if (port < 0 && (attempts == 1 || attempts % 4 == 0))
+         gambatte_log(RETRO_LOG_INFO, "DMG-07: requesting physical port (Hello attempt %u)\n", attempts);
+   }
+   if (port != gb_dmg07_last_port)
+   {
+      gb_dmg07_last_port = port;
+      if (port >= 0)
+         gambatte_log(RETRO_LOG_INFO, "DMG-07: local physical port %d\n", port + 1);
+   }
+   if (port != 0) return;
+   int const phase = gb_dmg07.hostPhase();
+   unsigned const ports = gb_dmg07.hostPorts();
+   if (phase != gb_dmg07_last_phase || ports != gb_dmg07_last_ports)
+   {
+      gb_dmg07_last_phase = phase;
+      gb_dmg07_last_ports = ports;
+      const char *name = phase == gambatte::Dmg07Hub::Ping ? "discovery"
+         : phase == gambatte::Dmg07Hub::Sync ? "sync" : "data";
+      gambatte_log(RETRO_LOG_INFO,
+            "DMG-07: phase=%s ports=0x%X session=0x%X\n", name,
+            ports, (unsigned)gb_dmg07.hostSessionPorts());
+   }
+}
+
+static void dmg07_report_failure()
+{
+   using gambatte::Dmg07Netpacket;
+   const char *reason = NULL;
+   switch (gb_dmg07.takeFailure())
+   {
+      case Dmg07Netpacket::AdmissionTimeout: reason = "host did not admit player"; break;
+      case Dmg07Netpacket::ReplyTimeout: reason = "reply timed out"; break;
+      case Dmg07Netpacket::ClockTimeout: reason = "clock plan timed out"; break;
+      case Dmg07Netpacket::StateDiscontinuity: reason = "reset or state load"; break;
+      case Dmg07Netpacket::RemoteAbort: reason = "remote session aborted"; break;
+      case Dmg07Netpacket::NoPolling: reason = "frontend cannot poll packets"; break;
+      case Dmg07Netpacket::ProtocolError: reason = "protocol timing error"; break;
+      default: return;
+   }
+   char message[160];
+   snprintf(message, sizeof(message), "DMG-07: %s. Stop netplay and reconnect.", reason);
+   gambatte_log(RETRO_LOG_WARN, "%s\n", message);
+   hb_np_msg(message, 300);
+}
 #endif
 
 void retro_get_system_info(struct retro_system_info *info)
@@ -1982,11 +2282,6 @@ void retro_init(void)
 
    check_system_specs();
 
-#ifdef HAVE_NETWORK
-   /* Hanbang: let a netplay room carry the link cable (optional for the frontend) */
-   environ_cb(RETRO_ENVIRONMENT_SET_NETPACKET_INTERFACE, (void*)&hb_np_iface);
-#endif
-   
    //gb/gbc bootloader support
    gb.setBootloaderGetter(get_bootloader_from_file);
 #ifdef DUAL_MODE
@@ -2065,6 +2360,10 @@ void retro_deinit(void)
    rumble_level = 0;
 
 #ifdef HAVE_NETWORK
+   stop_dmg07_session();
+   gb_np_serial.stop();
+   gb.setSerialIO(NULL);
+   gb.setInfraredIO(NULL);
    gb_link_serial.stop();
    gb_link_infrared.stop();
 #endif
@@ -3406,6 +3705,9 @@ bool retro_load_game(const struct retro_game_info *info)
    environ_cb(RETRO_ENVIRONMENT_SET_SUPPORT_ACHIEVEMENTS, &yes);
 
    rom_loaded = true;
+#ifdef HAVE_NETWORK
+   register_netpacket_device(info);
+#endif
    return true;
 }
 
@@ -3417,6 +3719,8 @@ void retro_unload_game()
    rom_loaded = false;
 #ifdef HAVE_NETWORK
    /* Off the bus before the machine goes away. */
+   stop_dmg07_session();
+   gb_np_serial.stop();
    gb_link_serial.stop();
    gb.setSerialIO(NULL);
    gb_link_infrared.stop();
@@ -3548,36 +3852,61 @@ void retro_run()
    update_input_state();
 
 #ifdef HAVE_NETWORK
-   gb_np_serial.noteInput(libretro_input_state);
-   if (gb_np_serial.takeAutoCold())
-      reset_keep_saves(false);          /* v4bu: restart into the cold link barrier */
-   if (!gb_np_serial.beforeRun()) {
-      /* v4bu: a black screen and a countdown instead of an undefined (red) first frame */
-      static gambatte::video_pixel_t *black = NULL;
-      if (!black)
-         black = (gambatte::video_pixel_t*)calloc(1, VIDEO_BUFF_SIZE);
-      unsigned left = (unsigned)((gb_np_serial.bootLeftMs() + 999) / 1000);
-      if (left != hb_np_wait_shown) {
-         char text[128];
-         snprintf(text, sizeof(text), "GB \xED\x86\xB5\xEC\x8B\xA0: \xEC\x83\x81\xEB\x8C\x80 \xEA\xB8\xB0\xEB\x8B\xA4\xEB\xA6\xAC\xEB\x8A\x94 \xEC\xA4\x91 \xC2\xB7 %u\xEC\xB4\x88", left);
-         hb_np_msg(text, 75);
-         hb_np_wait_shown = left;
-      }
-      video_cb(black, VIDEO_WIDTH, VIDEO_HEIGHT, VIDEO_PITCH * sizeof(gambatte::video_pixel_t));
-      /* A wait is not an emulated frame: do not change samples/frames_count. */
-      return;
-   }
-   hb_np_wait_shown = 0;
-   switch (gb_np_serial.takeEvent())
+   if (gb_dmg07.started())
    {
-      case HB_NP_EV_LINKED:
-         hb_np_msg(HB_NP_MSG_LINKED, 150);
-         break;
-      case HB_NP_EV_SOLO:
-         hb_np_msg(HB_NP_MSG_SOLO, 360);
-         break;
-      default:
-         break;
+      gb_dmg07.beforeRun();
+      if (gb_dmg07_cold_boot_pending && !gb_dmg07.failed()
+            && gb_dmg07.portIndex() >= 0 && gb_dmg07.externalClockPeriod())
+      {
+         // The first valid clock plan is ready, including on a late client.
+         // No CPU instructions in this room have consumed that plan yet.
+         // Briefly detach during reset so Memory::loadState does not abort
+         // the room; reattach before executing the first boot instruction.
+         // This is NOT a user reset of an active exchange, which still aborts.
+         gb_dmg07_cold_boot_pending = false;
+         gb.setSerialIO(NULL);
+         reset_keep_saves(true);
+         invalidate_serialize_size();
+         apply_serial_mode();
+         gambatte_log(RETRO_LOG_INFO, "DMG-07: restarted boot-sensitive game with adapter attached\n");
+         hb_np_msg("DMG-07: restarting game to detect the adapter", 180);
+      }
+      dmg07_report_status();
+      dmg07_report_failure();
+   }
+   else
+   {
+      gb_np_serial.noteInput(libretro_input_state);
+      if (gb_np_serial.takeAutoCold())
+         reset_keep_saves(false);          /* v4bu: restart into the cold link barrier */
+      if (!gb_np_serial.beforeRun()) {
+         /* v4bu: a black screen and a countdown instead of an undefined (red) first frame */
+         static gambatte::video_pixel_t *black = NULL;
+         if (!black)
+            black = (gambatte::video_pixel_t*)calloc(1, VIDEO_BUFF_SIZE);
+         unsigned left = (unsigned)((gb_np_serial.bootLeftMs() + 999) / 1000);
+         if (left != hb_np_wait_shown) {
+            char text[128];
+            snprintf(text, sizeof(text), "GB \xED\x86\xB5\xEC\x8B\xA0: \xEC\x83\x81\xEB\x8C\x80 \xEA\xB8\xB0\xEB\x8B\xA4\xEB\xA6\xAC\xEB\x8A\x94 \xEC\xA4\x91 \xC2\xB7 %u\xEC\xB4\x88", left);
+            hb_np_msg(text, 75);
+            hb_np_wait_shown = left;
+         }
+         video_cb(black, VIDEO_WIDTH, VIDEO_HEIGHT, VIDEO_PITCH * sizeof(gambatte::video_pixel_t));
+         /* A wait is not an emulated frame: do not change samples/frames_count. */
+         return;
+      }
+      hb_np_wait_shown = 0;
+      switch (gb_np_serial.takeEvent())
+      {
+         case HB_NP_EV_LINKED:
+            hb_np_msg(HB_NP_MSG_LINKED, 150);
+            break;
+         case HB_NP_EV_SOLO:
+            hb_np_msg(HB_NP_MSG_SOLO, 360);
+            break;
+         default:
+            break;
+      }
    }
 #endif
 
@@ -3647,6 +3976,14 @@ void retro_run()
       apply_rumble();
 
    libretro_frames_count++;
+
+#ifdef HAVE_NETWORK
+   if (gb_dmg07.started())
+   {
+      dmg07_report_status();
+      dmg07_report_failure();
+   }
+#endif
 
    bool updated = false;
    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE, &updated) && updated)

@@ -4,8 +4,10 @@ The core option `gambatte_netlink_latency` selects `standard` or
 `optimized` (default). The setting is sampled when the frontend starts
 netplay, so a change takes effect in the next session. Each peer can
 use a different setting; the Game Boy clock and wire protocol are unchanged.
+This setting also controls DMG-07 waits; the DMG-07 adapter has its own
+separately enabled discovery and wire diagnostics (see test/dmg07/README.md).
 
-To enable TSV traces, create `gambatte-netplay-traces` inside the configured
+To enable classic Link Cable and infrared TSV traces, create `gambatte-netplay-traces` inside the configured
 Libretro system/BIOS directory before starting netplay. No directory is
 created by the core. The existing `HB_NP_TRACE_DIR` environment variable
 takes precedence, and the existing `/tmp/hb_np_trace` convention remains

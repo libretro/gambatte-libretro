@@ -160,11 +160,10 @@ int main(int argc, char **argv)
    retro_set_input_poll(inputPoll);
    retro_set_input_state(inputState);
    retro_init();
-   assert(registrations == 1 && checkedEnglish);
+   assert(registrations == 0 && checkedEnglish);
 #ifndef HAVE_NO_LANGEXTRA
    assert(checkedFrench);
 #endif
-   assert(!strcmp(callbacks.protocol_version, "gambatte-hb-link-6"));
    std::vector<unsigned char> rom(0x8000, 0);
    rom[0x101] = 0xC3; rom[0x102] = 0x50; rom[0x103] = 1;
    memcpy(&rom[0x134], "NETWAITTEST", 11);
@@ -184,6 +183,7 @@ int main(int argc, char **argv)
    memcpy(&rom[0x150], program, sizeof(program));
    retro_game_info info = {"netwait-test.gb", &rom[0], rom.size(), NULL};
    assert(retro_load_game(&info));
+   assert(registrations == 1 && !strcmp(callbacks.protocol_version, "gambatte-hb-link-6"));
    runRoom("standard");
    runRoom("optimized");
    runRoom(NULL); // missing variable defaults to optimized
