@@ -138,7 +138,7 @@ public:
 	void setSaveDir(std::string const &dir) { cart_.setSaveDir(dir); }
 	void setInputGetter(InputGetter *getInput) { getInput_ = getInput; }
 #ifdef HAVE_NETWORK
-	void setSerialIO(SerialIO* serial_io) { serial_io_ = serial_io; }
+	void setSerialIO(SerialIO* serial_io);
 	void setInfraredIO(InfraredIO* infrared_io) { infrared_io_ = infrared_io; }
 #endif
 	void setEndtime(unsigned long cc, unsigned long inc);
@@ -157,6 +157,8 @@ public:
 	void setGameShark(std::string const &codes) { interrupter_.setGameShark(codes); }
 #ifdef HAVE_NETWORK
 	void checkSerial(unsigned long cc);
+	void beginSerialClockRun() { serialClockRunning_ = true; }
+	void endSerialClockRun() { serialClockRunning_ = false; }
 #endif
 	void updateInput();
 
@@ -195,6 +197,10 @@ private:
 	InfraredIO *infrared_io_;
 	unsigned long ccBase_;   /* Hanbang: cycles taken off cc by resetCounters, so ccBase_ + cc keeps counting */
 	unsigned long serialArmed_; /* Hanbang v4bw: ccBase_ + cc when SC last went from idle to an external-clock wait */
+	bool serialExternalClock_;
+	bool serialClockRunning_;
+	void checkExternalClock(unsigned long cc);
+	void scheduleExternalClock(unsigned long cc, unsigned long base);
 #endif
 	InputGetter *getInput_;
 	unsigned long divLastUpdate_;

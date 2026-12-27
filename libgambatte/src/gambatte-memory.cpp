@@ -24,6 +24,7 @@
 #include "bootloader.h"
 #ifdef HAVE_NETWORK
 #include "infrared_io.h"
+#include "serial_io.h"
 #endif
 #include <cstring>
 
@@ -40,6 +41,8 @@ Memory::Memory(Interrupter const &interrupter) :
 , infrared_io_(0)
 , ccBase_(0)
 , serialArmed_(0)
+, serialExternalClock_(false)
+, serialClockRunning_(false)
 #endif
 , divLastUpdate_(0)
 , lastOamDmaUpdate_(disabled_time)
@@ -126,6 +129,10 @@ void Memory::loadState(SaveState const &state) {
 #endif
 #ifdef HAVE_NETWORK
 	serialArmed_ = 0;   /* Hanbang v4bw: not saved; an armed port counts as armed long ago */
+	// The adapter clock belongs to the attached peripheral, not this state.
+	intreq_.setEventTime<intevent_serial_clock>(disabled_time);
+	if (serialExternalClock_)
+		serial_io_->externalClockReset();
 #endif
 	serialCnt_ = intreq_.eventTime(intevent_serial) != disabled_time
 	           ? serialCntFrom(intreq_.eventTime(intevent_serial) - state.cpu.cycleCounter,
@@ -210,9 +217,71 @@ void Memory::startSerialTransfer(unsigned long cc, unsigned char data, bool fast
 	intreq_.setEventTime<intevent_serial>(serialEnd(cc, fastCgb));
 }
 
+void Memory::setSerialIO(SerialIO *serial_io) {
+	if (serial_io_ == serial_io)
+		return;
+	serial_io_ = serial_io;
+	serialExternalClock_ = serial_io && serial_io->hasExternalClock();
+	// A clock event belongs only to the accessory that scheduled it.
+	intreq_.setEventTime<intevent_serial_clock>(disabled_time);
+}
+
+void Memory::scheduleExternalClock(unsigned long cc, unsigned long base) {
+	unsigned long const delay = serial_io_->externalClockPeriod();
+	// Bound the delay below the counter-rebase/sentinel range (including
+	// double speed), and allow the device to leave its clock dormant.
+	if (delay == 0 || delay > 0x1FFFFFFFul)
+		return;
+	unsigned long const interval = delay << isDoubleSpeed();
+	unsigned long next = base + interval;
+	// Normally preserve phase across instruction-boundary overshoot. For
+	// a very late event (e.g. a long DMA) do not clock a burst of missed
+	// bytes with no instructions between them.
+	if (next <= cc)
+		next = cc + interval;
+	intreq_.setEventTime<intevent_serial_clock>(next);
+}
+
+void Memory::checkExternalClock(unsigned long const cc) {
+	// Savestate writes also update serial registers and rebase counters.
+	// They must never clock a peripheral or invoke its transport.
+	if (!serialClockRunning_ || !serialExternalClock_)
+		return;
+	unsigned long const due = intreq_.eventTime(intevent_serial_clock);
+	if (due == disabled_time) {
+		scheduleExternalClock(cc, cc);
+		return;
+	}
+	if (due > cc)
+		return;
+
+	intreq_.setEventTime<intevent_serial_clock>(disabled_time);
+	SerialIO *const device = serial_io_;
+	bool const armed = (ioamhram_[0x102] & 0x81) == 0x80
+		&& intreq_.eventTime(intevent_serial) == disabled_time;
+	unsigned char received = 0xFF;
+	bool const delivered = device->externalClockExchange(ccBase_ + cc,
+		isDoubleSpeed(), ioamhram_[0x101], armed, received);
+	// A network poll in exchange() is allowed to detach the accessory.
+	if (serial_io_ != device || !serialExternalClock_)
+		return;
+	if (armed && delivered) {
+		ioamhram_[0x101] = received;
+		ioamhram_[0x102] &= 0x7F;
+		serialCnt_ = 0;
+		intreq_.flagIrq(8);
+	}
+	scheduleExternalClock(cc, due);
+}
+
 void Memory::checkSerial(unsigned long const cc) {
 	if (serial_io_ == 0)
 		return;
+
+	if (serialExternalClock_) {
+		checkExternalClock(cc);
+		return;
+	}
 
 	// Where the machine's clock stands, whether or not it is expecting
 	// anything. A serial link that has to agree a timeline with another
@@ -375,6 +444,11 @@ unsigned long Memory::event(unsigned long cc) {
 			intreq_.setEventTime<intevent_blit>(blitTime);
 		}
 		break;
+#ifdef HAVE_NETWORK
+	case intevent_serial_clock:
+		checkExternalClock(cc);
+		break;
+#endif
 	case intevent_serial:
 		updateSerial(cc);
 		break;
@@ -492,6 +566,18 @@ unsigned long Memory::stop(unsigned long cc) {
 
    if (ioamhram_[0x14D] & isCgb())
    {
+#ifdef HAVE_NETWORK
+      // Service any completed byte on the old clock before changing CPU
+      // speed. An outstanding accessory period is measured in base cycles.
+      if (serialExternalClock_)
+         checkExternalClock(cc);
+      unsigned long const externalDue = intreq_.eventTime(intevent_serial_clock);
+      if (externalDue != disabled_time && externalDue > cc) {
+         unsigned long const remaining = externalDue - cc;
+         intreq_.setEventTime<intevent_serial_clock>(cc + (is_doublespeed
+            ? (remaining + 1) >> 1 : remaining << 1));
+      }
+#endif
       psg_.generateSamples(cc, is_doublespeed);
       lcd_.speedChange(cc);
       ioamhram_[0x14D] ^= 0x81;
@@ -539,6 +625,10 @@ unsigned long Memory::resetCounters(unsigned long cc) {
 	decCycles(divLastUpdate_, dec);
 	decCycles(lastOamDmaUpdate_, dec);
 	decEventCycles(intevent_serial, dec);
+#ifdef HAVE_NETWORK
+	// Counter rebases preserve the external clock's pending deadline.
+	decEventCycles(intevent_serial_clock, dec);
+#endif
 	decEventCycles(intevent_oam, dec);
 	decEventCycles(intevent_blit, dec);
 	decEventCycles(intevent_end, dec);
