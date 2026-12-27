@@ -41,6 +41,26 @@ formula. Hub and transport tests cover the pair and all port counts.
 
 ## Run
 
+To run the entire DMG-07 and classic netpacket latency test suite from the
+repository root, use a native C/C++ toolchain, Make and Python 3:
+
+```sh
+make -B -f Makefile -f test/dmg07/clock_test.mk -f test/netplay_latency/test.mk -j8 HAVE_NETWORK=1 dmg07-test latency-test
+```
+
+On Windows/UCRT64 append `EXE_EXT=.exe` and, if needed, `PYTHON=python`
+instead of the default `python3`. The `dmg07-test` target runs the standalone
+unit tests, the real emulated CPU and the Libretro integration with trace
+checks. The `latency-test` target covers the shared wait policy and classic
+link netplay. Neither target requires a commercial ROM, BIOS, RetroArch
+installation or live network peers.
+
+The GitHub Actions Netplay workflow runs these tests on Linux with the normal
+compiler and again with AddressSanitizer and UndefinedBehaviorSanitizer.
+The existing Link cable workflow remains separate.
+
+### Individual tests
+
 From the repository root, with a C++ compiler (including MSYS2 UCRT64):
 
 ```sh

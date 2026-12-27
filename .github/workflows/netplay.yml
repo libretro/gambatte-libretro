@@ -1,0 +1,32 @@
+name: Netplay
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  netplay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+      ASAN_OPTIONS: halt_on_error=1:detect_leaks=1
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run DMG-07 and classic netplay tests
+        run: |
+          make -f Makefile -f test/dmg07/clock_test.mk -f test/netplay_latency/test.mk \
+            -j$(nproc) HAVE_NETWORK=1 dmg07-test latency-test
+
+      - name: Run tests under ASan, UBSan and LSan
+        run: |
+          make -f Makefile HAVE_NETWORK=1 clean
+          make -f Makefile -f test/dmg07/clock_test.mk -f test/netplay_latency/test.mk \
+            -j$(nproc) HAVE_NETWORK=1 \
+            CC="gcc -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie" \
+            CXX="g++ -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie" \
+            dmg07-test latency-test

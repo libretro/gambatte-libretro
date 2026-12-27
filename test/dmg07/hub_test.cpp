@@ -220,8 +220,8 @@ static void checkAlignedData() {
    send(hub, 0xAA, 0x88, 0, 0, 3);
    assert(hub.phase() == Dmg07Hub::Data && hub.phasePosition() == 1);
    Byte group[Dmg07Hub::MaxGroupSize];
-   unsigned collect;
-   uint32_t spacing, after;
+   unsigned collect = 0;
+   uint32_t spacing = 0, after = 0;
    assert(hub.previewDataGroup(group, collect, spacing, after) == 15);
    assert(collect == 4 && spacing == 5113u && after == 28605u);
    for (unsigned i = 1; i < 16; ++i) {
@@ -266,8 +266,8 @@ static void checkThreeByteTransfer() {
       send(hub, i % 4 ? 0xAA : 0, 0x85, 0x85, 0x85, 15);
    }
    Byte group[Dmg07Hub::MaxGroupSize];
-   unsigned collect;
-   uint32_t spacing, after;
+   unsigned collect = 0;
+   uint32_t spacing = 0, after = 0;
    assert(hub.previewDataGroup(group, collect, spacing, after) == 11);
    assert(collect == 3 && spacing == 7759u && after == 9366u);
    for (unsigned i = 1; i < 12; ++i) {
@@ -301,8 +301,8 @@ static void checkEveryRateAndSize() {
          const unsigned stopAt = (rate * 13 + size * 5) % (4 * size);
          while (hub.phase() == Dmg07Hub::Data) {
             Byte group[Dmg07Hub::MaxGroupSize];
-            unsigned collect;
-            uint32_t spacing, after;
+            unsigned collect = 0;
+            uint32_t spacing = 0, after = 0;
             unsigned const count = hub.previewDataGroup(group, collect, spacing, after);
             assert(count && count <= Dmg07Hub::MaxGroupSize);
             assert(collect && collect <= count);
@@ -338,8 +338,8 @@ int main() {
       ack(hub, 15, 0, 4);
       start(hub, false);
       Byte group[Dmg07Hub::MaxGroupSize];
-      unsigned collect;
-      uint32_t spacing, after;
+      unsigned collect = 0;
+      uint32_t spacing = 0, after = 0;
       assert(hub.previewDataGroup(group, collect, spacing, after) == 15);
       assert(spacing == 4232u && after == 8355u);
       assert(hub.nextDelayCycles() == spacing);
