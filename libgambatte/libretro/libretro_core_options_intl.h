@@ -28340,6 +28340,15 @@ struct retro_core_options_v2 options_fi = {
 #define GAMBATTE_TURBO_PERIOD_INFO_0_FR "Spécifier l'intervalle de répétition (en images) lorsque vous maintenez enfoncé les boutons Turbo A/B."
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_FR "Intensité de la vibration manette"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_FR "Active les effets de retour haptique pour les jeux pris en charge (Pokémon Pinball, Perfect Dark...)."
+#define GAMBATTE_NETLINK_DEVICE_LABEL_FR "Périphérique multijoueur (recharger le jeu)"
+#define GAMBATTE_NETLINK_DEVICE_INFO_0_FR "Auto : DMG-07 pour les jeux reconnus, sinon câble Link. Même périphérique pour tous. Certains jeux redémarrent à la création ou en rejoignant une partie."
+#define GAMBATTE_NETLINK_DEVICE_AUTO_FR "Auto (détection du jeu)"
+#define GAMBATTE_NETLINK_DEVICE_LINK_FR "Câble Link (2 joueurs)"
+#define GAMBATTE_NETLINK_DEVICE_DMG07_FR "DMG-07 (jusqu'à 4 joueurs)"
+#define GAMBATTE_NETLINK_LATENCY_LABEL_FR "Latence réseau"
+#define GAMBATTE_NETLINK_LATENCY_INFO_0_FR "Le mode optimisé réduit les délais d'attente locaux lors des communications en réseau par câble Link, DMG-07 ou infrarouge sous Windows, Linux et Android compatibles. Il peut améliorer la fluidité du multijoueur, mais peut accroître la consommation de ressources et d'énergie. Le mode standard conserve le mécanisme d'attente classique. S'applique à la prochaine session multijoueur ; ne modifie pas le protocole réseau."
+#define OPTION_VAL_STANDARD_FR "Standard"
+#define OPTION_VAL_OPTIMIZED_FR "Optimisée"
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_FR "Afficher les paramètres du câble link"
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_FR NULL
 #define GAMBATTE_GB_LINK_MODE_LABEL_FR "Mode du câble link"
@@ -29186,6 +29195,35 @@ struct retro_core_option_v2_definition option_defs_fr[] = {
       "10"
    },
 #ifdef HAVE_NETWORK
+   {
+      "gambatte_netlink_device",
+      GAMBATTE_NETLINK_DEVICE_LABEL_FR,
+      NULL,
+      GAMBATTE_NETLINK_DEVICE_INFO_0_FR,
+      NULL,
+      "gb_link",
+      {
+         { "Auto", GAMBATTE_NETLINK_DEVICE_AUTO_FR },
+         { "Link Cable", GAMBATTE_NETLINK_DEVICE_LINK_FR },
+         { "DMG-07", GAMBATTE_NETLINK_DEVICE_DMG07_FR },
+         { NULL, NULL },
+      },
+      "Auto"
+   },
+   {
+      "gambatte_netlink_latency",
+      GAMBATTE_NETLINK_LATENCY_LABEL_FR,
+      NULL,
+      GAMBATTE_NETLINK_LATENCY_INFO_0_FR,
+      NULL,
+      "gb_link",
+      {
+         { "standard", OPTION_VAL_STANDARD_FR },
+         { "optimized", OPTION_VAL_OPTIMIZED_FR },
+         { NULL, NULL },
+      },
+      "optimized"
+   },
    {
       "gambatte_show_gb_link_settings",
       GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_FR,

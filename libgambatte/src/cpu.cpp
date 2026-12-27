@@ -497,6 +497,9 @@ void CPU::loadState(SaveState const &state) {
 
 void CPU::process(unsigned long const cycles) {
 	mem_.setEndtime(cycleCounter_, cycles);
+#ifdef HAVE_NETWORK
+	mem_.beginSerialClockRun();
+#endif
 	mem_.updateInput();
 
 	unsigned char a = a_;
@@ -1998,6 +2001,9 @@ void CPU::process(unsigned long const cycles) {
 		cycleCounter = mem_.event(cycleCounter);
 	}
 
+#ifdef HAVE_NETWORK
+	mem_.endSerialClockRun();
+#endif
 	a_ = a;
 	cycleCounter_ = cycleCounter;
 }

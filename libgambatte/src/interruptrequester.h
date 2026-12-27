@@ -29,6 +29,9 @@ struct SaveState;
 enum IntEventId { intevent_unhalt,
                   intevent_end,
                   intevent_blit,
+#ifdef HAVE_NETWORK
+                  intevent_serial_clock,
+#endif
                   intevent_serial,
                   intevent_oam,
                   intevent_dma,
