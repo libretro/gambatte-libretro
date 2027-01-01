@@ -6592,7 +6592,7 @@ struct retro_core_options_v2 options_bg = {
 /* RETRO_LANGUAGE_CA */
 
 #define CATEGORY_GB_LINK_LABEL_CA NULL
-#define CATEGORY_GB_LINK_INFO_0_CA NULL
+#define CATEGORY_GB_LINK_INFO_0_CA "Canvia la configuració del cable Link (multijugador)"
 #define GAMBATTE_GB_COLORIZATION_LABEL_CA "Coloració de GB"
 #define GAMBATTE_GB_COLORIZATION_INFO_0_CA "Habilita la coloració dels jocs de Game Boy. 'Automàtic' selecciona la millor paleta de colors (més apropiada). 'GBC' selecciona la paleta específica de Game Boy Color si està definida, si no, es fa servir 'GBC- Dark Green'. 'SGB' selecciona la paleta dissenyada per Super Game Boy si està definida, si no, es fa servir 'SGB 1A'. 'Interna' fa servir la paleta interna del nucli. 'Personalitzar' carrega una paleta de colors personalitzada de la carpeta del sistema."
 #define OPTION_VAL_AUTO_CA "Automàtic"
@@ -7047,11 +7047,11 @@ struct retro_core_options_v2 options_bg = {
 #define GAMBATTE_RUMBLE_LEVEL_LABEL_CA "Força de la vibració del controlador"
 #define GAMBATTE_RUMBLE_LEVEL_INFO_0_CA "Activa els efectes de resposta hàptica en aquells jocs que siguin compatibles (Pokemon Pinball, Perfect Dark,...)."
 #define GAMBATTE_SHOW_GB_LINK_SETTINGS_LABEL_CA "Mostrar la configuració de Game Link"
-#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_CA NULL
+#define GAMBATTE_SHOW_GB_LINK_SETTINGS_INFO_0_CA "Activa les opcions de joc Link (multijugador), entre elles el cable Link. NOTA: És necessari sortir i tornar a entrar al menú ràpid per a que el canvi tingui efecte."
 #define GAMBATTE_GB_LINK_MODE_LABEL_CA "Mode de cable Game Link"
 #define GAMBATTE_GB_LINK_MODE_LABEL_CAT_CA "Mode de connexió"
-#define GAMBATTE_GB_LINK_MODE_INFO_0_CA NULL
-#define OPTION_VAL_LINK_CABLE_CA NULL
+#define GAMBATTE_GB_LINK_MODE_INFO_0_CA "Com es connecta aquesta Game Boy a una altra. L'opció «No connectat» deixa el port d'enllaç buit. Per connectar aquesta Game Boy a una altra que s'executi en la mateixa interfície principal (*frontend*), seleccioneu «Cable d'enllaç» (*Link Cable*) en ambdues; la interfície principal determina quins dispositius es connecten entre si i ha de ser compatible amb la interfície d'enllaç. Si no ho és, l'opció «Cable d'enllaç» es comporta com «No connectat». En canvi, els dos modes de xarxa connecten dues interfícies principals a través d'un *socket*: una actua com a servidor i l'altra com a client."
+#define OPTION_VAL_LINK_CABLE_CA "Cable Link"
 #define OPTION_VAL_NOT_CONNECTED_CA "Sense connexió"
 #define OPTION_VAL_NETWORK_SERVER_CA "Servidor de xarxa"
 #define OPTION_VAL_NETWORK_CLIENT_CA "Client de xarxa"
